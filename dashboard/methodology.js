@@ -332,27 +332,28 @@
   }
 
   function setView(view) {
-    const monitor = document.getElementById("view-monitor") || document.getElementById("view-brief");
+    const monitor = document.getElementById("view-monitor");
     const method = document.getElementById("view-methodology");
+    const social = document.getElementById("view-social");
     const tabs = document.querySelectorAll("#view-nav .view-tab");
-    const next = view === "methodology" ? "methodology" : "monitor";
+    const next = ["methodology", "social"].includes(view) ? view : "monitor";
     if (monitor) monitor.classList.toggle("hidden", next !== "monitor");
     if (method) method.classList.toggle("hidden", next !== "methodology");
+    if (social) social.classList.toggle("hidden", next !== "social");
     tabs.forEach((tab) => {
-      const tabView = tab.dataset.view === "brief" ? "monitor" : tab.dataset.view;
-      const active = tabView === next;
+      const active = tab.dataset.view === next;
       tab.classList.toggle("active", active);
       if (active) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     });
-    const hash = next === "methodology" ? "#methodology" : "#monitor";
+    const hash = next === "methodology" ? "#methodology" : next === "social" ? "#social" : "#monitor";
     if (location.hash !== hash) history.replaceState(null, "", hash);
     window.scrollTo(0, 0);
   }
 
   function wireViewNav() {
     const nav = document.getElementById("view-nav");
-    const initial = location.hash === "#methodology" ? "methodology" : "monitor";
+    const initial = location.hash === "#methodology" ? "methodology" : location.hash === "#social" ? "social" : "monitor";
     if (!nav || nav.dataset.wired === "1") {
       setView(initial);
       return;
@@ -362,7 +363,7 @@
       btn.addEventListener("click", () => setView(btn.dataset.view));
     });
     window.addEventListener("hashchange", () => {
-      setView(location.hash === "#methodology" ? "methodology" : "monitor");
+      setView(location.hash === "#methodology" ? "methodology" : location.hash === "#social" ? "social" : "monitor");
     });
     setView(initial);
   }
