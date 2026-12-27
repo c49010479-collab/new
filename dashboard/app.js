@@ -23,6 +23,8 @@
     tier: "all",
     direction: "all",
     quality: "all",
+    sortKey: "watchlist",
+    sortDir: "asc",
     compareIds: [],
     selected: { type: "indicator", id: null }
   };
@@ -443,6 +445,192 @@
       i.is_stale ? `<span class="pill pill-warn">Stale</span>` : "",
       i.reporting_status === "reporting_change" ? `<span class="pill pill-warn">Reporting shift</span>` : ""
     ].filter(Boolean).join(" ");
+  }
+
+  const SORT_KEYS = new Set([
+    "watchlist",
+    "severity",
+    "systemic_risk",
+    "urgency",
+    "measure_confidence",
+    "status",
+    "delta_1y",
+    "name"
+  ]);
+  const SCORE_SORT_KEYS = ["severity", "systemic_risk", "urgency"];
+  const MC_LEVEL_RANK = { high: 3, medium: 2, low: 1 };
+
+  function defaultSortDir(key) {
+    return key === "watchlist" || key === "name" ? "asc" : "desc";
+  }
+
+  function isMissingNumber(v) {
+    return v === null || v === undefined || Number.isNaN(Number(v));
+  }
+
+  function numericOrNull(v) {
+    return isMissingNumber(v) ? null : Number(v);
+  }
+
+  function watchlistSortRank(ind) {
+    if (ind.is_priority_15 && Number.isFinite(Number(ind.watchlist_number)) && Number(ind.watchlist_number) < 999) {
+      return Number(ind.watchlist_number);
+    }
+    return 1000;
+  }
+
+  function compareWatchlistOrder(a, b) {
+    const rankDiff = watchlistSortRank(a) - watchlistSortRank(b);
+    if (rankDiff) return rankDiff;
+    return String(a.indicator_id || "").localeCompare(String(b.indicator_id || ""), "en", { numeric: true, sensitivity: "base" });
+  }
+
+  function scoreSortValue(ind, key) {
+    const sc = ind.scores && ind.scores[key];
+    if (!sc) return null;
+    return numericOrNull(sc.value);
+  }
+
+  function measureConfidenceSortValue(ind) {
+    const mc = ind.measurement_confidence;
+    if (!mc) return null;
+    const score = numericOrNull(mc.score);
+    if (score !== null) return score;
+    const level = String(mc.level || "").toLowerCase();
+    return MC_LEVEL_RANK[level] ?? null;
+  }
+
+  function statusSortRank(ind) {
+    if (ind.data_status === "awaiting_llm_rubric") return 1;
+    const dir = String(ind.direction || "unknown").toLowerCase();
+    if (dir === "deteriorating") return ind.accelerating ? 5 : 4;
+    if (dir === "stable") return 3;
+    if (dir === "improving") return 2;
+    return 1;
+  }
+
+  function compareNullableNumber(aVal, bVal, dir) {
+    const aMissing = aVal === null;
+    const bMissing = bVal === null;
+    if (aMissing && bMissing) return 0;
+    if (aMissing) return 1;
+    if (bMissing) return -1;
+    return dir === "asc" ? aVal - bVal : bVal - aVal;
+  }
+
+  function compareSeverityDesc(a, b) {
+    return compareNullableNumber(scoreSortValue(a, "severity"), scoreSortValue(b, "severity"), "desc");
+  }
+
+  function compareIndicators(a, b) {
+    const key = SORT_KEYS.has(state.sortKey) ? state.sortKey : "watchlist";
+    const dir = state.sortDir === "asc" ? "asc" : "desc";
+    let cmp = 0;
+
+    if (key === "watchlist") {
+      cmp = compareWatchlistOrder(a, b);
+      return dir === "asc" ? cmp : -cmp;
+    }
+
+    if (key === "name") {
+      cmp = String(a.name || "").localeCompare(String(b.name || ""), "en", { sensitivity: "base" });
+      if (cmp) return dir === "asc" ? cmp : -cmp;
+      return compareWatchlistOrder(a, b);
+    }
+
+    if (key === "severity" || key === "systemic_risk" || key === "urgency") {
+      cmp = compareNullableNumber(scoreSortValue(a, key), scoreSortValue(b, key), dir);
+      return cmp || compareWatchlistOrder(a, b);
+    }
+
+    if (key === "measure_confidence") {
+      cmp = compareNullableNumber(measureConfidenceSortValue(a), measureConfidenceSortValue(b), dir);
+      return cmp || compareWatchlistOrder(a, b);
+    }
+
+    if (key === "delta_1y") {
+      cmp = compareNullableNumber(numericOrNull(a.delta_1y_pct), numericOrNull(b.delta_1y_pct), dir);
+      return cmp || compareWatchlistOrder(a, b);
+    }
+
+    if (key === "status") {
+      const aRank = statusSortRank(a);
+      const bRank = statusSortRank(b);
+      cmp = dir === "asc" ? aRank - bRank : bRank - aRank;
+      if (cmp) return cmp;
+      cmp = compareSeverityDesc(a, b);
+      return cmp || compareWatchlistOrder(a, b);
+    }
+
+    return compareWatchlistOrder(a, b);
+  }
+
+  function sortWatchlist(rows) {
+    return [...rows].sort(compareIndicators);
+  }
+
+  function headerSortKey(thKey) {
+    if (thKey === "scores") {
+      return SCORE_SORT_KEYS.includes(state.sortKey) ? state.sortKey : null;
+    }
+    return thKey;
+  }
+
+  function syncSortControls() {
+    const select = document.getElementById("filter-sort");
+    const dirBtn = document.getElementById("filter-sort-dir");
+    if (select && select.value !== state.sortKey) select.value = state.sortKey;
+    if (dirBtn) {
+      const ascending = state.sortDir === "asc";
+      dirBtn.textContent = ascending ? "↑" : "↓";
+      dirBtn.title = ascending ? "Ascending" : "Descending";
+      dirBtn.setAttribute("aria-label", ascending ? "Ascending" : "Descending");
+      dirBtn.dataset.dir = state.sortDir;
+    }
+
+    document.querySelectorAll(".watchlist-table th.sortable").forEach((th) => {
+      const thKey = th.dataset.sort;
+      const activeKey = headerSortKey(thKey);
+      const isActive = thKey === "scores"
+        ? SCORE_SORT_KEYS.includes(state.sortKey)
+        : state.sortKey === thKey;
+      const ariaSort = isActive ? (state.sortDir === "asc" ? "ascending" : "descending") : "none";
+      th.setAttribute("aria-sort", ariaSort);
+      const ind = th.querySelector(".sort-ind");
+      if (ind) {
+        if (!isActive) {
+          ind.textContent = "";
+        } else {
+          const arrow = state.sortDir === "asc" ? "▲" : "▼";
+          if (thKey === "scores" && activeKey === "systemic_risk") ind.textContent = `Sys ${arrow}`;
+          else if (thKey === "scores" && activeKey === "urgency") ind.textContent = `Urg ${arrow}`;
+          else if (thKey === "scores") ind.textContent = `Sev ${arrow}`;
+          else ind.textContent = arrow;
+        }
+      }
+    });
+  }
+
+  function setWatchlistSort(key, dir, rerender = true) {
+    state.sortKey = SORT_KEYS.has(key) ? key : "watchlist";
+    state.sortDir = dir === "asc" || dir === "desc" ? dir : defaultSortDir(state.sortKey);
+    syncSortControls();
+    if (rerender) renderWatchlist();
+  }
+
+  function applyHeaderSort(thKey) {
+    if (thKey === "scores") {
+      const idx = SCORE_SORT_KEYS.indexOf(state.sortKey);
+      const next = idx === -1 ? "severity" : SCORE_SORT_KEYS[(idx + 1) % SCORE_SORT_KEYS.length];
+      setWatchlistSort(next, defaultSortDir(next));
+      return;
+    }
+    if (!SORT_KEYS.has(thKey)) return;
+    if (state.sortKey === thKey) {
+      setWatchlistSort(thKey, state.sortDir === "asc" ? "desc" : "asc");
+      return;
+    }
+    setWatchlistSort(thKey, defaultSortDir(thKey));
   }
 
   function filteredWatchlist() {
@@ -1064,6 +1252,8 @@
     } else {
       foot.classList.add("hidden");
     }
+    filtered = sortWatchlist(filtered);
+    syncSortControls();
 
     tbody.innerHTML = filtered.map((i) => {
       const sel = state.selected.type === "indicator" && state.selected.id === i.indicator_id ? "selected" : "";
@@ -1430,6 +1620,19 @@
     document.getElementById("filter-tier")?.addEventListener("change", (e) => { state.tier = e.target.value; renderWatchlist(); });
     document.getElementById("filter-direction")?.addEventListener("change", (e) => { state.direction = e.target.value; renderWatchlist(); });
     document.getElementById("filter-quality")?.addEventListener("change", (e) => { state.quality = e.target.value; renderWatchlist(); });
+    document.getElementById("filter-sort")?.addEventListener("change", (e) => {
+      const key = e.target.value;
+      setWatchlistSort(key, defaultSortDir(key));
+    });
+    document.getElementById("filter-sort-dir")?.addEventListener("click", () => {
+      setWatchlistSort(state.sortKey, state.sortDir === "asc" ? "desc" : "asc");
+    });
+    document.querySelectorAll(".watchlist-table th.sortable .th-sort-btn").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        applyHeaderSort(btn.dataset.sort);
+      });
+    });
 
     document.getElementById("inspector-close")?.addEventListener("click", () => setDrawerOpen(false));
     document.getElementById("inspector-backdrop")?.addEventListener("click", () => setDrawerOpen(false));
