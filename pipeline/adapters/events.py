@@ -180,6 +180,14 @@ def ingest_events(conn) -> int:
                     ))
 
     written = upsert_events(conn, event_rows)
+    # Remove legacy keyword-derived aggregates: they were not verified incident
+    # counts and must not remain visible as if they were measured observations.
+    conn.execute(
+        "DELETE FROM observations WHERE series_id IN (?, ?, ?, ?)",
+        ("event_pol_violence_count", "event_misinfo_count",
+         "event_fed_state_count", "event_const_compliance_count"),
+    )
+    conn.commit()
     # A manifest hash identifies the set of source hashes used by this run;
     # individual event rows retain the hash of their actual source response.
     manifest_hash = hashlib.sha256(
