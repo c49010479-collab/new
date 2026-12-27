@@ -4,30 +4,50 @@ US early-warning analytical dashboard for Cherng's 15-indicator priority watchli
 
 ## Run locally
 
-```bash
+\`\`\`bash
 npm start
-```
+\`\`\`
 
-The server listens on `PORT` (default `3000`) and serves `dashboard/` at `/`.
+The server listens on \`PORT\` (default \`3000\`) and \`HOST\` (default \`127.0.0.1\`), and serves \`dashboard/\` at \`/\`. To expose it on a network interface (for example, inside a container), set \`HOST=0.0.0.0\` explicitly.
 
 You can also serve the static files directly:
 
-```bash
+\`\`\`bash
 python3 -m http.server 3000 --directory dashboard
-```
+\`\`\`
+
+## Install dependencies
+
+Use a virtual environment and install the Python dependencies:
+
+\`\`\`bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+\`\`\`
+
+The PDF ingestion adapters also call the system \`pdftotext\` executable; install Poppler if you run those adapters.
 
 ## Tests
 
-```bash
+\`\`\`bash
+npm test
+npm run build
 python3 scoring/test_scoring.py
 python3 -m unittest forecaster.test_forecaster
 python3 qa/run_qa_checks.py
-```
+\`\`\`
+
+GitHub Actions runs the dashboard checks and Python test/QA commands on pull requests and pushes to \`main\`.
 
 ## Data
 
-The Brief and Methodology & Sources views both read `dashboard/data/latest.json` (with `dashboard/data/latest.js` as a `file://` fallback). Rebuild the bundle with:
+The Brief and Methodology & Sources views both read \`dashboard/data/latest.json\` (with \`dashboard/data/latest.js\` as a \`file://\` fallback). Rebuild the bundle with:
 
-```bash
+\`\`\`bash
 python3 dashboard/build_data.py
-```
+\`\`\`
+
+## Source cache freshness
+
+The ingestion cache reuses files for up to each adapter's \`max_age_hours\`. If a refresh fails, the previous file may be used as a fallback for at most 30 days by default (\`max_stale_hours\`); older cached data fails closed with an error. Stale fallback is logged as a warning. Adjust this limit explicitly at individual \`fetch_cached_file\` calls where a source requires a different retention window.
