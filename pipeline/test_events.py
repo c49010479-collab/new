@@ -4,7 +4,10 @@ import sqlite3
 import unittest
 
 from pipeline.adapters.events import _candidate_tags, _event_row
-from pipeline.schema import upsert_events
+from pathlib import Path
+import tempfile
+
+from pipeline.schema import init_db, upsert_events
 
 
 class EventEvidenceTests(unittest.TestCase):
@@ -54,6 +57,14 @@ class EventEvidenceTests(unittest.TestCase):
         self.assertEqual(json.loads(saved[2]), ["IND-02"])
         self.assertEqual(saved[3], "unreviewed")
         conn.close()
+
+    def test_schema_migration_adds_event_review_columns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db_path = Path(tmp) / "research.db"
+            conn = init_db(db_path)
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(events)")}
+            self.assertTrue({"event_date", "candidate_tags", "classification_status"} <= columns)
+            conn.close()
 
     def test_legacy_event_tuple_remains_compatible(self):
         conn = self._connection()
