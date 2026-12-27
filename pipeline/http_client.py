@@ -1,7 +1,8 @@
-"""HTTP client with retry/backoff, ETag/Last-Modified caching, and SHA-256 hashing."""
+"""HTTP client with retry/backoff, bounded cache fallback, and SHA-256 hashing."""
 
 import hashlib
 import json
+import logging
 import os
 import time
 from pathlib import Path
@@ -11,6 +12,7 @@ import requests
 
 CACHE_DIR = Path(__file__).resolve().parent.parent / "data" / "cache"
 MANIFEST_PATH = CACHE_DIR / "cache_manifest.json"
+logger = logging.getLogger(__name__)
 
 DEFAULT_HEADERS = {
     "User-Agent": "ForecastLLM-DataSignals/1.0 (US Public Data Pipeline; contact=local)",
@@ -34,7 +36,8 @@ def _load_manifest() -> dict:
     if MANIFEST_PATH.exists():
         try:
             return json.loads(MANIFEST_PATH.read_text())
-        except Exception:
+        except (OSError, json.JSONDecodeError):
+            logger.warning("Cache manifest is unreadable; rebuilding metadata")
             return {}
     return {}
 
@@ -55,6 +58,8 @@ def fetch_url(
     headers: Optional[dict] = None,
 ) -> Tuple[bytes, str, int]:
     """Fetch URL with exponential backoff. Returns (content_bytes, sha256_hex, status_code)."""
+    if retries < 1:
+        raise ValueError("retries must be at least 1")
     hdrs = dict(DEFAULT_HEADERS)
     if headers:
         hdrs.update(headers)
@@ -67,7 +72,8 @@ def fetch_url(
                 resp = requests.get(url, headers=hdrs, timeout=timeout)
             if resp.status_code == 429 or resp.status_code >= 500:
                 last_err = RuntimeError(f"HTTP {resp.status_code} for {url}")
-                time.sleep(backoff * (2 ** attempt))
+                if attempt < retries - 1:
+                    time.sleep(backoff * (2 ** attempt))
                 continue
             resp.raise_for_status()
             raw = resp.content
@@ -76,7 +82,7 @@ def fetch_url(
             last_err = exc
             if attempt < retries - 1:
                 time.sleep(backoff * (2 ** attempt))
-    raise RuntimeError(f"Failed to fetch {url} after {retries} attempts: {last_err}")
+    raise RuntimeError(f"Failed to fetch {url} after {retries} attempts: {last_err}") from last_err
 
 
 def fetch_cached_file(
@@ -84,31 +90,41 @@ def fetch_cached_file(
     cache_filename: str,
     *,
     max_age_hours: float = 168.0,
+    max_stale_hours: float = 720.0,
     timeout: int = 60,
 ) -> Tuple[Path, str, bool]:
     """
-    Download or reuse a cached file under data/cache/ using ETag/Last-Modified and max_age.
+    Download or reuse a cached file under data/cache/.
+
+    Fresh entries are reused for max_age_hours. On refresh failure, stale data
+    may be used only up to max_stale_hours (30 days by default). Older data
+    fails closed rather than silently feeding an arbitrarily old source into
+    downstream metrics. Stale fallback is logged as a warning.
+
     Returns (local_path, sha256_hex, used_cache).
     """
+    if not cache_filename or Path(cache_filename).name != cache_filename or cache_filename in {".", ".."}:
+        raise ValueError("cache_filename must be a plain filename inside the cache directory")
+    if max_age_hours < 0 or max_stale_hours < max_age_hours:
+        raise ValueError("max_stale_hours must be >= max_age_hours >= 0")
+
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     local_path = CACHE_DIR / cache_filename
     manifest = _load_manifest()
     entry = manifest.get(cache_filename, {})
 
     if local_path.exists():
-        mtime_age_hours = (time.time() - local_path.stat().st_mtime) / 3600.0
-        if mtime_age_hours <= max_age_hours:
+        age_hours = max(0.0, (time.time() - local_path.stat().st_mtime) / 3600.0)
+        if age_hours <= max_age_hours:
             file_hash = entry.get("sha256") or sha256_file(local_path)
             if not entry.get("sha256"):
                 manifest[cache_filename] = {
-                    "url": url,
-                    "sha256": file_hash,
+                    "url": url, "sha256": file_hash,
                     "cached_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 }
                 _save_manifest(manifest)
             return local_path, file_hash, True
 
-    # Conditional GET if we have ETag or Last-Modified
     hdrs = dict(DEFAULT_HEADERS)
     if local_path.exists():
         if entry.get("etag"):
@@ -125,24 +141,37 @@ def fetch_cached_file(
         resp.raise_for_status()
         tmp_path = local_path.with_suffix(local_path.suffix + ".tmp")
         h = hashlib.sha256()
-        with open(tmp_path, "wb") as f:
-            for chunk in resp.iter_content(chunk_size=1 << 20):
-                if chunk:
-                    f.write(chunk)
-                    h.update(chunk)
-        tmp_path.replace(local_path)
+        try:
+            with open(tmp_path, "wb") as f:
+                for chunk in resp.iter_content(chunk_size=1 << 20):
+                    if chunk:
+                        f.write(chunk)
+                        h.update(chunk)
+            tmp_path.replace(local_path)
+        finally:
+            if tmp_path.exists():
+                tmp_path.unlink()
         file_hash = h.hexdigest()
         manifest[cache_filename] = {
-            "url": url,
-            "sha256": file_hash,
+            "url": url, "sha256": file_hash,
             "etag": resp.headers.get("ETag"),
             "last_modified": resp.headers.get("Last-Modified"),
             "cached_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         }
         _save_manifest(manifest)
         return local_path, file_hash, False
-    except Exception:
+    except Exception as exc:
         if local_path.exists():
-            file_hash = entry.get("sha256") or sha256_file(local_path)
-            return local_path, file_hash, True
+            age_hours = max(0.0, (time.time() - local_path.stat().st_mtime) / 3600.0)
+            if age_hours <= max_stale_hours:
+                file_hash = entry.get("sha256") or sha256_file(local_path)
+                logger.warning(
+                    "Source refresh failed; using stale cache %s (%.1f hours old; limit %.1f): %s",
+                    cache_filename, age_hours, max_stale_hours, exc,
+                )
+                return local_path, file_hash, True
+            raise RuntimeError(
+                f"Source refresh failed and cached file {cache_filename} is "
+                f"{age_hours:.1f} hours old (maximum stale age {max_stale_hours:.1f} hours)"
+            ) from exc
         raise
