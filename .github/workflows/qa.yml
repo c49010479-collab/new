@@ -37,5 +37,10 @@ jobs:
       - name: Forecaster tests
         run: python -m unittest forecaster.test_forecaster -v
 
+      - name: Research pipeline tests
+        run: |
+          python -m unittest pipeline.test_events -v
+          python -m unittest pipeline.test_information_environment -v
+
       - name: QA checks
         run: python qa/run_qa_checks.py

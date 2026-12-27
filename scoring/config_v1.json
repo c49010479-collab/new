@@ -14,7 +14,7 @@
     "monthly": 75,
     "quarterly": 185,
     "annual": 450,
-    "biennial": 400,
+    "biennial": 1000,
     "event": 35
   },
   "min_history_by_cadence": {

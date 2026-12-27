@@ -62,10 +62,105 @@ CREATE TABLE IF NOT EXISTS events (
     summary TEXT,
     indicator_tags TEXT NOT NULL,         -- JSON list of indicator_ids
     retrieved_at TEXT NOT NULL,
-    source_hash TEXT NOT NULL
+    source_hash TEXT NOT NULL,
+    event_date TEXT,
+    candidate_tags TEXT NOT NULL DEFAULT '[]',
+    classification_status TEXT NOT NULL DEFAULT 'unreviewed'
 );
 
 CREATE INDEX IF NOT EXISTS idx_events_date ON events(published_date);
+
+-- Information environment research layer. These are evidence and diffusion
+-- records, not a direct measure of truth, public opinion, or social stability.
+CREATE TABLE IF NOT EXISTS claim_sources (
+    source_id TEXT PRIMARY KEY,
+    platform TEXT NOT NULL,
+    account_or_publisher TEXT NOT NULL,
+    canonical_url TEXT,
+    source_type TEXT NOT NULL,              -- newsroom | journalist | agency | expert | witness | account | aggregator
+    identity_transparency REAL CHECK(identity_transparency IS NULL OR identity_transparency BETWEEN 0 AND 1), -- evidence-based and nullable
+    correction_transparency REAL CHECK(correction_transparency IS NULL OR correction_transparency BETWEEN 0 AND 1),
+    sourcing_transparency REAL CHECK(sourcing_transparency IS NULL OR sourcing_transparency BETWEEN 0 AND 1),
+    expertise_fit REAL CHECK(expertise_fit IS NULL OR expertise_fit BETWEEN 0 AND 1), -- topic-specific
+    track_record_score REAL CHECK(track_record_score IS NULL OR track_record_score BETWEEN 0 AND 1), -- audited sample only
+    sample_size INTEGER,
+    last_reviewed_at TEXT,
+    profile_notes TEXT,
+    profile_version TEXT NOT NULL DEFAULT 'v1'
+);
+
+CREATE TABLE IF NOT EXISTS claims (
+    claim_id TEXT PRIMARY KEY,
+    cluster_id TEXT NOT NULL,
+    normalized_claim TEXT NOT NULL,
+    claim_type TEXT NOT NULL,                -- factual | prediction | opinion | satire | unverifiable
+    topic TEXT,
+    first_seen_at TEXT NOT NULL,
+    event_date TEXT,
+    language TEXT,
+    geography TEXT,
+    status TEXT NOT NULL DEFAULT 'unassessed', -- unassessed | supported | mixed | unsupported | false | unverifiable | superseded
+    status_rationale TEXT,
+    assessment_version TEXT NOT NULL DEFAULT 'v1'
+);
+CREATE INDEX IF NOT EXISTS idx_claims_cluster ON claims(cluster_id);
+CREATE INDEX IF NOT EXISTS idx_claims_first_seen ON claims(first_seen_at);
+
+CREATE TABLE IF NOT EXISTS claim_evidence (
+    evidence_id TEXT PRIMARY KEY,
+    claim_id TEXT NOT NULL REFERENCES claims(claim_id),
+    source_id TEXT REFERENCES claim_sources(source_id),
+    url TEXT NOT NULL,
+    publisher TEXT,
+    evidence_type TEXT NOT NULL,             -- primary_document | direct_recording | firsthand | independent_reporting | official_statement | commentary | repost
+    stance TEXT NOT NULL,                    -- supports | contradicts | context | repeats
+    published_at TEXT,
+    retrieved_at TEXT NOT NULL,
+    content_hash TEXT,
+    source_cluster TEXT,                     -- shared wire, press release, ownership or upstream source
+    independence_notes TEXT,
+    reviewer_status TEXT NOT NULL DEFAULT 'unreviewed'
+);
+
+CREATE TABLE IF NOT EXISTS claim_assessments (
+    assessment_id TEXT PRIMARY KEY,
+    claim_id TEXT NOT NULL REFERENCES claims(claim_id),
+    assessed_at TEXT NOT NULL,
+    rubric_version TEXT NOT NULL,
+    evidence_strength INTEGER NOT NULL CHECK(evidence_strength BETWEEN 0 AND 100), -- ordinal; NOT probability
+    source_quality INTEGER CHECK(source_quality IS NULL OR source_quality BETWEEN 0 AND 100), -- context-specific
+    corroboration INTEGER CHECK(corroboration IS NULL OR corroboration BETWEEN 0 AND 100),
+    context_integrity INTEGER CHECK(context_integrity IS NULL OR context_integrity BETWEEN 0 AND 100),
+    counterevidence INTEGER CHECK(counterevidence IS NULL OR counterevidence BETWEEN 0 AND 100),
+    uncertainty INTEGER CHECK(uncertainty IS NULL OR uncertainty BETWEEN 0 AND 100),
+    reviewer_type TEXT NOT NULL,              -- human | automated_triage | adjudicated
+    reviewer_id TEXT,
+    rationale TEXT NOT NULL,
+    calibration_cohort TEXT
+);
+
+CREATE TABLE IF NOT EXISTS narrative_metrics (
+    metric_id TEXT PRIMARY KEY,
+    cluster_id TEXT NOT NULL,
+    platform TEXT NOT NULL,
+    window_start TEXT NOT NULL,
+    window_end TEXT NOT NULL,
+    observed_posts INTEGER,
+    unique_accounts INTEGER,
+    engagement_count INTEGER,
+    repost_count INTEGER,
+    velocity_per_hour REAL,
+    reach_estimate REAL,
+    geographic_coverage TEXT,
+    collection_method TEXT NOT NULL,
+    api_or_sample_coverage REAL,
+    deduplication_version TEXT,
+    bot_or_coordination_signal REAL,
+    notes TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_narrative_cluster_window
+    ON narrative_metrics(cluster_id, window_start);
+
 
 CREATE TABLE IF NOT EXISTS ingestion_runs (
     run_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -138,9 +233,9 @@ INDICATORS = [
 
 SERIES = [
     # IND-01 Interpersonal & racial trust
-    ("gss_trust_pct", "IND-01", "GSS Interpersonal Trust ('Can be trusted')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 1, "Weighted by WTSSNRPS; TRUST==1"),
-    ("gss_fair_pct", "IND-01", "GSS People Try to Be Fair", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS; FAIR==2"),
-    ("gss_helpful_pct", "IND-01", "GSS People Try to Be Helpful", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS; HELPFUL==1"),
+    ("gss_trust_pct", "IND-01", "GSS Interpersonal Trust ('Can be trusted')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 1, "Weighted by WTSSNRPS; TRUST==1"),
+    ("gss_fair_pct", "IND-01", "GSS People Try to Be Fair", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 0, "Weighted by WTSSNRPS; FAIR==2"),
+    ("gss_helpful_pct", "IND-01", "GSS People Try to Be Helpful", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 0, "Weighted by WTSSNRPS; HELPFUL==1"),
     ("fbi_hate_crime_incidents", "IND-01", "FBI Reported Hate Crime Incidents (Total)", "DOJ / FBI UCR", "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics", "incidents", "annual", "up", "Low-Medium", 450, 0, "Reporting-sensitive; includes population coverage_pct"),
     ("fbi_hate_crime_race_incidents", "IND-01", "FBI Reported Hate Crime Incidents (Race/Ethnicity)", "DOJ / FBI UCR", "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics", "incidents", "annual", "up", "Low-Medium", 450, 0, "Single-bias Race/Ethnicity/Ancestry incidents"),
     ("fred_umcsent", "IND-01", "University of Michigan Consumer Sentiment (UMCSENT)", "FRED / UMich", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UMCSENT", "index", "monthly", "down", "High", 75, 0, "Higher-frequency monthly public confidence proxy alongside biennial GSS"),
@@ -154,7 +249,7 @@ SERIES = [
     ("fbi_violent_crime_rate_raw", "IND-03", "FBI National Violent Crime Rate (All Months incl. Lagged)", "FBI CDE", "https://cde.ucr.cjis.gov/LATEST/summarized/national/violent-crime?from=01-2020&to=12-2026", "per 100k", "monthly", "up", "Low-Medium", 90, 0, "Unfiltered monthly series with coverage_pct stored on every row"),
 
     # IND-04 Misinformation & information integrity
-    ("gss_conpress_pct", "IND-04", "GSS Confidence in the Press ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium", 450, 1, "Survey anchor for #4; weighted by WTSSNRPS"),
+    ("gss_conpress_pct", "IND-04", "GSS Confidence in the Press ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium", 1000, 1, "Survey anchor for #4; weighted by WTSSNRPS"),
     ("gallup_tv_news_conf_pct", "IND-04", "Gallup Confidence in Television News", "Gallup", "https://news.gallup.com/poll/1597/confidence-institutions.aspx", "%", "annual", "down", "Medium", 450, 0, "Great deal / quite a lot"),
     ("gallup_mass_media_trust_pct", "IND-04", "Gallup Trust in Mass Media (Full/Accurate/Fair)", "Gallup Governance Poll", "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "%", "annual", "down", "Medium-High", 450, 0, "Great deal / fair amount; annual 2010-2026 proxy alongside biennial GSS press confidence"),
     ("event_misinfo_count", "IND-04", "Misinformation / Disinformation Candidate Events", "GDELT + DOJ", "https://www.justice.gov/api/v1/press_releases.json", "events", "event", "up", "Low", 14, 0, "Candidate events pending Step 3 rubric scoring"),
@@ -167,9 +262,9 @@ SERIES = [
 
     # IND-06 Trust in government & courts
     ("pew_trust_govt_pct", "IND-06", "Pew Public Trust in Federal Government", "Pew Research", "https://www.pewresearch.org/politics/2025/12/04/public-trust-in-government-1958-2025/", "%", "annual", "down", "Medium-High", 450, 1, "Trust government in Washington always / most of the time"),
-    ("gss_conjudge_pct", "IND-06", "GSS Confidence in Supreme Court ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS"),
-    ("gss_conlegis_pct", "IND-06", "GSS Confidence in Congress ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS"),
-    ("gss_confed_pct", "IND-06", "GSS Confidence in Executive Branch ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS"),
+    ("gss_conjudge_pct", "IND-06", "GSS Confidence in Supreme Court ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 0, "Weighted by WTSSNRPS"),
+    ("gss_conlegis_pct", "IND-06", "GSS Confidence in Congress ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 0, "Weighted by WTSSNRPS"),
+    ("gss_confed_pct", "IND-06", "GSS Confidence in Executive Branch ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 0, "Weighted by WTSSNRPS"),
     ("gallup_scotus_conf_pct", "IND-06", "Gallup Confidence in U.S. Supreme Court", "Gallup", "https://news.gallup.com/poll/1597/confidence-institutions.aspx", "%", "annual", "down", "Medium-High", 450, 0, "Great deal / quite a lot"),
     ("fred_epu_index", "IND-06", "US Economic Policy Uncertainty Index (USEPUINDXM)", "FRED / Baker-Bloom-Davis", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USEPUINDXM", "index", "monthly", "up", "High", 75, 0, "Higher-frequency monthly institutional/policy uncertainty proxy alongside Pew & biennial GSS"),
     ("gallup_fed_domestic_trust_pct", "IND-06", "Gallup Trust in Federal Govt — Domestic Problems (Q.10B)", "Gallup Governance Poll", "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "%", "annual", "down", "Medium-High", 450, 0, "Great deal / fair amount; annual 2009-2026 proxy alongside Pew & biennial GSS"),
@@ -224,7 +319,7 @@ SERIES = [
     ("fred_deficit_pct_gdp", "IND-14", "Federal Surplus/Deficit as % of GDP (FYFSGDA188S)", "FRED", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FYFSGDA188S", "%", "annual", "down", "High", 450, 0, "Negative = deficit; lower is worse"),
 
     # IND-15 Charitable giving & volunteerism
-    ("cps_formal_volunteering_pct", "IND-15", "CPS Formal Volunteering Rate (Ages 16+)", "Census CPS CEV", "https://www2.census.gov/programs-surveys/cps/datasets/2025/supp/sep25pub.csv", "%", "biennial", "down", "High", 450, 1, "PES16==1 or PES16A==1, weighted by PWSSWGT"),
+    ("cps_formal_volunteering_pct", "IND-15", "CPS Formal Volunteering Rate (Ages 16+)", "Census CPS CEV", "https://www2.census.gov/programs-surveys/cps/datasets/2025/supp/sep25pub.csv", "%", "biennial", "down", "High", 1000, 1, "PES16==1 or PES16A==1, weighted by PWSSWGT"),
     ("giving_usa_total_bil", "IND-15", "Giving USA Total Charitable Giving", "Giving USA", "https://givingusa.org/looking-beyond-the-headlines-what-giving-usa-2026-means-for-nonprofit-leaders/", "USD Billions", "annual", "down", "Medium-High", 450, 0, "Annual headline estimate"),
 
     # Supporting series (SUP-01 .. SUP-05)
@@ -242,6 +337,17 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
     conn.executescript(DDL)
+    # Idempotent migrations for databases created before the evidence-review fields.
+    event_columns = {row[1] for row in conn.execute("PRAGMA table_info(events)")}
+    for column, declaration in (
+        ("event_date", "TEXT"),
+        ("candidate_tags", "TEXT NOT NULL DEFAULT '[]'"),
+        ("classification_status", "TEXT NOT NULL DEFAULT 'unreviewed'"),
+    ):
+        if column not in event_columns:
+            conn.execute(f"ALTER TABLE events ADD COLUMN {column} {declaration}")
+    # Idempotent additive information-environment tables are created by DDL.
+    # Keep the migration note explicit so older SQLite files are upgraded safely.
     conn.executemany(
         """
         INSERT INTO indicators
@@ -310,25 +416,45 @@ def upsert_observations(conn: sqlite3.Connection, rows: list) -> int:
 
 def upsert_events(conn: sqlite3.Connection, rows: list) -> int:
     """
-    rows: list of tuples
-      (event_id, source, published_date, title, url, summary, indicator_tags_json, retrieved_at, source_hash)
+    Accept legacy 9-field rows and evidence-aware 12-field rows.
+    Evidence-aware tuple:
+      (event_id, source, published_date, event_date, title, url, summary,
+       verified_indicator_tags_json, candidate_tags_json, classification_status,
+       retrieved_at, source_hash)
     """
+    normalized = []
+    for row in rows:
+        if len(row) == 9:
+            event_id, source, published_date, title, url, summary, tags, retrieved_at, source_hash = row
+            row = (
+                event_id, source, published_date, None, title, url, summary,
+                tags, "[]", "unreviewed", retrieved_at, source_hash,
+            )
+        if len(row) != 12:
+            raise ValueError(f"event row must have 9 or 12 fields, got {len(row)}")
+        normalized.append(row)
     conn.executemany(
         """
         INSERT INTO events
-            (event_id, source, published_date, title, url, summary, indicator_tags, retrieved_at, source_hash)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (event_id, source, published_date, event_date, title, url, summary,
+             indicator_tags, candidate_tags, classification_status, retrieved_at, source_hash)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(event_id) DO UPDATE SET
+            published_date=excluded.published_date,
+            event_date=excluded.event_date,
             title=excluded.title,
+            url=excluded.url,
             summary=excluded.summary,
             indicator_tags=excluded.indicator_tags,
+            candidate_tags=excluded.candidate_tags,
+            classification_status=excluded.classification_status,
             retrieved_at=excluded.retrieved_at,
             source_hash=excluded.source_hash
         """,
-        rows,
+        normalized,
     )
     conn.commit()
-    return len(rows)
+    return len(normalized)
 
 
 def log_run(conn: sqlite3.Connection, adapter: str, started_at: str, finished_at: str, status: str, rows_written: int, source_hash: str = None, error: str = None) -> None:

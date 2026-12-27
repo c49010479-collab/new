@@ -35,6 +35,8 @@ npm test
 npm run build
 python3 scoring/test_scoring.py
 python3 -m unittest forecaster.test_forecaster
+python3 -m unittest pipeline.test_events
+python3 -m unittest pipeline.test_information_environment
 python3 qa/run_qa_checks.py
 ```
 
@@ -59,3 +61,25 @@ Selecting an indicator or warning pattern now updates the selected/pressed state
 ### Dashboard accessibility and interaction
 
 The dashboard supports keyboard access to watchlist rows/cards and warning-pattern cards. The mobile inspector opens as a modal dialog, moves focus into the dialog, traps Tab navigation while open, closes with Escape, and restores focus to the selected item. Focus indicators remain visible, and non-essential transitions respect the operating system's reduced-motion preference. The build runs JavaScript syntax checks before validating the generated dashboard data bundle.
+
+
+## Research methodology status
+
+The methodology, source registry, indicator dictionary, event-review rubric, data-governance rules and validation protocol are maintained under methodology/. The current scoring configuration remains experimental until the outcome registry and pseudo-real-time validation protocol have been completed. Event discovery feeds are not direct measurements of incident prevalence; only reviewed records can enter a future event score.
+
+
+## Information environment and claim verification
+
+See [the information-environment methodology](methodology/information_environment.md) and [claim assessment rubric](methodology/claim_assessment_rubric.md). This research extension separates narrative diffusion, source profiles and claim evidence. Virality is not truth; source reputation is not a claim verdict; the ordinal evidence-strength score is not a probability. It remains in shadow/research mode and is excluded from the priority risk composite pending validation.
+
+
+**Verification note:** the branch includes regression tests for event classification, schema migration and the claim-evidence schema. The Social Media view is a research interface only; a populated data bundle and validated collection adapters remain follow-on work. The research documents and empty schema tables do not constitute a populated or validated social-media dataset.
+
+
+## Social Media research tab
+
+The Social Media tab is a separate research surface for public headlines, claim clusters, source profiles, and observed narrative diffusion. It reads an optional reviewed bundle from `dashboard/data/social/latest.json`; when that file is absent, the tab shows an explicit empty state rather than synthetic examples.
+
+The Grok research handoff is in [dashboard/prompts/grok_social_research.md](dashboard/prompts/grok_social_research.md). The machine-readable contract and ingestion safeguards are documented in [methodology/social_research_data_contract.md](methodology/social_research_data_contract.md). Copy the prompt from the Social Media tab and run it in Grok; review the returned batch before placing it in the dashboard data path.
+
+Grok is a research assistant, not an autonomous fact adjudicator. Evidence strength is ordinal, virality is not truth, source profiles are contextual, and high-impact claims require human review. No social-media data has been populated or validated yet. This module is excluded from the systemic-risk composite.

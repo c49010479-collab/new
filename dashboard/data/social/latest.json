@@ -1,0 +1,15 @@
+{
+  "bundle_version": "social-research-v1",
+  "generated_at": null,
+  "collection_window": {
+    "start_utc": null,
+    "end_utc": null
+  },
+  "collection_method": null,
+  "queries": [],
+  "coverage_note": "No collection has been run. This is an empty, schema-valid starting bundle; it is not evidence that no narratives exist.",
+  "language_coverage": null,
+  "claims": [],
+  "sources": [],
+  "narrative_metrics": []
+}

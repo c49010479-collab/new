@@ -1339,3 +1339,27 @@ body.drawer-open {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior:auto !important; animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
 }
+
+
+/* Social media research tab */
+.social-stack { display:flex; flex-direction:column; gap:14px; min-width:0; }
+.social-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.social-stat { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px; min-width:0; }
+.social-stat .stat-label { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.04em; }
+.social-stat .stat-value { font-size:22px; font-weight:650; margin-top:4px; font-variant-numeric:tabular-nums; }
+.social-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.social-toolbar input,.social-toolbar select { border:1px solid var(--border-strong); border-radius:6px; padding:8px 10px; background:var(--surface); color:var(--ink); min-height:36px; }
+.social-toolbar input { flex:1 1 240px; }
+.social-claim-list { display:flex; flex-direction:column; gap:10px; }
+.social-claim { border:1px solid var(--border); border-radius:8px; padding:12px; background:var(--surface); }
+.social-claim h4 { margin:0 0 6px; font-size:14px; }
+.social-claim p { margin:5px 0; color:var(--ink-secondary); font-size:12.5px; }
+.social-meta { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+.social-empty { border:1px dashed var(--border-strong); border-radius:8px; padding:18px; color:var(--muted); text-align:center; }
+.social-columns { display:grid; grid-template-columns:1fr; gap:12px; }
+.social-prompt { white-space:pre-wrap; overflow-wrap:anywhere; max-height:260px; overflow:auto; padding:10px; background:var(--surface-subtle); border:1px solid var(--border); border-radius:7px; font:11px/1.5 var(--font-mono); }
+.social-note { color:var(--muted); font-size:12px; }
+.social-button { border:1px solid var(--border-strong); border-radius:6px; padding:8px 11px; background:var(--surface); color:var(--ink); font-weight:600; cursor:pointer; }
+.social-button.primary { background:var(--accent); color:white; border-color:var(--accent); }
+@media(min-width:850px) { .social-columns { grid-template-columns:1.1fr .9fr; } }
+@media(max-width:680px) { .social-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }

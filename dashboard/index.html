@@ -19,6 +19,7 @@
       <nav class="view-nav" id="view-nav" aria-label="Dashboard views">
         <button type="button" class="view-tab active" data-view="monitor" aria-current="page">Monitor</button>
         <button type="button" class="view-tab" data-view="methodology">Methodology &amp; Sources</button>
+        <button type="button" class="view-tab" data-view="social">Social Media</button>
       </nav>
       <div class="disclaimer-bar" id="disclaimer-bar">
         Analytical monitor only — scores measure structural vulnerability and momentum, not probabilities or predictions of collapse.
@@ -263,6 +264,10 @@
     <main class="main-content hidden" id="view-methodology">
       <div id="methodology-root"></div>
     </main>
+
+    <main class="main-content hidden" id="view-social">
+      <div id="social-root"></div>
+    </main>
   </div>
 
   <div class="inspector-backdrop hidden" id="inspector-backdrop" hidden></div>
@@ -280,5 +285,6 @@
   <script src="./data/timeline.js"></script>
   <script src="./app.js"></script>
   <script src="./methodology.js"></script>
+  <script src="./social.js"></script>
 </body>
 </html>

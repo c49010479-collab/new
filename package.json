@@ -4,7 +4,7 @@
   "description": "US Indicator-Based Forecasting Monitor dashboard",
   "scripts": {
     "start": "node server.js",
-    "build": "node --check dashboard/app.js && node --check dashboard/methodology.js && node -e \"require('fs').accessSync('dashboard/index.html')\" && python3 dashboard/validate_bundle.py",
+    "build": "node --check dashboard/app.js && node --check dashboard/methodology.js && node --check dashboard/social.js && node -e \"require('fs').accessSync('dashboard/index.html')\" && python3 dashboard/validate_bundle.py",
     "test": "node --test",
     "test:qa": "python3 -m unittest discover -s tests -p 'test_*.py' -v"
   }

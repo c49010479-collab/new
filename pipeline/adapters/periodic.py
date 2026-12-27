@@ -186,10 +186,19 @@ def ingest_ic3_pdf(conn) -> int:
         m2 = re.match(r"^\s*Charity\s+\$([\d,]+)\s+\*\s+\*", line)
         if m2 and losses_25 is None:
             losses_25 = float(m2.group(1).replace(",", ""))
-    if complaints_25 is None:
-        complaints_25 = 662.0
-    if losses_25 is None:
-        losses_25 = 7907609.0
+    # Fail closed: parser drift must never be converted into an apparently
+    # observed value. Manual transcription requires a separately audited path.
+    if complaints_25 is None or losses_25 is None:
+        missing = []
+        if complaints_25 is None:
+            missing.append("Charity complaints")
+        if losses_25 is None:
+            missing.append("Charity losses")
+        raise ValueError(
+            "IC3 2025 Charity row could not be parsed from the downloaded report: "
+            + ", ".join(missing)
+            + ". No fallback values were inserted."
+        )
     rows.append(("ic3_charity_complaints", "2025-12-31", complaints_25, "complaints", None, "US", url_2025, now, h2025, "2025 FBI IC3 Annual Report (2021-2024 not separately reported)"))
     rows.append(("ic3_charity_losses_usd", "2025-12-31", losses_25, "USD", None, "US", url_2025, now, h2025, "2025 FBI IC3 Annual Report ($7,907,609 exact)"))
 
