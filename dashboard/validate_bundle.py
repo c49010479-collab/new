@@ -12,10 +12,7 @@ from pathlib import Path
 from typing import Any
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
-ASSIGNMENT_RE = re.compile(
-    r"^\s*window\.(?P<name>[A-Za-z_$][\w$]*)\s*=\s*(?P<payload>\{.*\})\s*;\s*$",
-    re.DOTALL,
-)
+ASSIGNMENT_START_RE = re.compile(r"^\s*window\.(?P<name>[A-Za-z_$][\w$]*)\s*=\s*", re.DOTALL)
 
 
 def _reject_constant(value: str) -> None:
@@ -28,12 +25,19 @@ def _load_json(path: Path) -> Any:
 
 def _js_payload(path: Path, expected_name: str) -> Any:
     text = path.read_text(encoding="utf-8")
-    match = ASSIGNMENT_RE.match(text)
+    match = ASSIGNMENT_START_RE.match(text)
     if not match:
-        raise ValueError(f"{path.name}: expected one window.{expected_name} JSON assignment")
+        raise ValueError(f"{path.name}: expected window.{expected_name} JSON assignment")
     if match.group("name") != expected_name:
         raise ValueError(f"{path.name}: expected window.{expected_name}, found window.{match.group('name')}")
-    return json.loads(match.group("payload"), parse_constant=_reject_constant)
+    decoder = json.JSONDecoder(parse_constant=_reject_constant)
+    payload, end = decoder.raw_decode(text[match.end():])
+    remainder = text[match.end() + end:].strip()
+    if remainder.startswith(";"):
+        remainder = remainder[1:].strip()
+    if remainder and remainder != "window.__TIMELINE_DATA__ = window.FORECAST_TIMELINE;":
+        raise ValueError(f"{path.name}: unexpected JavaScript after JSON payload")
+    return payload
 
 
 def _finite_numbers(value: Any, location: str = "$") -> list[str]:
@@ -57,7 +61,7 @@ def validate_bundle(data_dir: Path = DATA_DIR) -> list[str]:
         "timeline_json": data_dir / "timeline.json",
         "timeline_js": data_dir / "timeline.js",
     }
-    for key, path in files.items():
+    for path in files.values():
         if not path.is_file():
             errors.append(f"missing required file: {path.name}")
     if errors:
@@ -106,8 +110,7 @@ def validate_bundle(data_dir: Path = DATA_DIR) -> list[str]:
                     value = metric_obj.get("value") if isinstance(metric_obj, dict) else None
                     if not isinstance(value, (int, float)) or isinstance(value, bool) or not 0 <= value <= 100:
                         errors.append(f"snapshot.indicators[{index}].scores.{metric}.value must be in [0, 100]")
-    patterns = snapshot.get("patterns")
-    if not isinstance(patterns, list):
+    if not isinstance(snapshot.get("patterns"), list):
         errors.append("snapshot.patterns must be an array")
 
     forecast = latest.get("forecast")
@@ -134,8 +137,7 @@ def validate_bundle(data_dir: Path = DATA_DIR) -> list[str]:
                 continue
             raw_date = checkpoint.get("as_of_date") or checkpoint.get("date")
             try:
-                parsed = date.fromisoformat(raw_date)
-                dates.append(parsed.isoformat())
+                dates.append(date.fromisoformat(raw_date).isoformat())
             except (TypeError, ValueError):
                 errors.append(f"timeline.checkpoints[{index}] has invalid ISO date: {raw_date!r}")
             for metric in ("severity", "systemic_risk", "urgency"):
