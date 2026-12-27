@@ -2,7 +2,7 @@
   "use strict";
   const rootId="social-root", state={data:null,query:"",status:"all",platform:"all"};
   const esc=v=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-  const n=v=>Number.isFinite(Number(v))?Number(v).toLocaleString("en-US"):"—";
+  const n=v=>v===null||v===undefined||v===""?"—":Number.isFinite(Number(v))?Number(v).toLocaleString("en-US"):"—";
   const pct=v=>Number.isFinite(Number(v))?Math.round(Number(v)*100)+"%":"—";
   const safeUrl=u=>{try{const x=new URL(u);return ["https:","http:"].includes(x.protocol)?x.href:"";}catch{return "";}};
   const link=(url,label)=>{const u=safeUrl(url);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(label||u)+'</a>':esc(label||"Source URL unavailable");};
