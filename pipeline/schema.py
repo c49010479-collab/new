@@ -70,6 +70,98 @@ CREATE TABLE IF NOT EXISTS events (
 
 CREATE INDEX IF NOT EXISTS idx_events_date ON events(published_date);
 
+-- Information environment research layer. These are evidence and diffusion
+-- records, not a direct measure of truth, public opinion, or social stability.
+CREATE TABLE IF NOT EXISTS claim_sources (
+    source_id TEXT PRIMARY KEY,
+    platform TEXT NOT NULL,
+    account_or_publisher TEXT NOT NULL,
+    canonical_url TEXT,
+    source_type TEXT NOT NULL,              -- newsroom | journalist | agency | expert | witness | account | aggregator
+    identity_transparency REAL,             -- 0..1; evidence-based and nullable
+    correction_transparency REAL,            -- 0..1
+    sourcing_transparency REAL,              -- 0..1
+    expertise_fit REAL,                      -- 0..1 for this subject area only
+    track_record_score REAL,                 -- 0..1 only after audited historical sample
+    sample_size INTEGER,
+    last_reviewed_at TEXT,
+    profile_notes TEXT,
+    profile_version TEXT NOT NULL DEFAULT 'v1'
+);
+
+CREATE TABLE IF NOT EXISTS claims (
+    claim_id TEXT PRIMARY KEY,
+    cluster_id TEXT NOT NULL,
+    normalized_claim TEXT NOT NULL,
+    claim_type TEXT NOT NULL,                -- factual | prediction | opinion | satire | unverifiable
+    topic TEXT,
+    first_seen_at TEXT NOT NULL,
+    event_date TEXT,
+    language TEXT,
+    geography TEXT,
+    status TEXT NOT NULL DEFAULT 'unassessed', -- unassessed | supported | mixed | unsupported | false | unverifiable | superseded
+    status_rationale TEXT,
+    assessment_version TEXT NOT NULL DEFAULT 'v1'
+);
+CREATE INDEX IF NOT EXISTS idx_claims_cluster ON claims(cluster_id);
+CREATE INDEX IF NOT EXISTS idx_claims_first_seen ON claims(first_seen_at);
+
+CREATE TABLE IF NOT EXISTS claim_evidence (
+    evidence_id TEXT PRIMARY KEY,
+    claim_id TEXT NOT NULL REFERENCES claims(claim_id),
+    source_id TEXT REFERENCES claim_sources(source_id),
+    url TEXT NOT NULL,
+    publisher TEXT,
+    evidence_type TEXT NOT NULL,             -- primary_document | direct_recording | firsthand | independent_reporting | official_statement | commentary | repost
+    stance TEXT NOT NULL,                    -- supports | contradicts | context | repeats
+    published_at TEXT,
+    retrieved_at TEXT NOT NULL,
+    content_hash TEXT,
+    source_cluster TEXT,                     -- shared wire, press release, ownership or upstream source
+    independence_notes TEXT,
+    reviewer_status TEXT NOT NULL DEFAULT 'unreviewed'
+);
+
+CREATE TABLE IF NOT EXISTS claim_assessments (
+    assessment_id TEXT PRIMARY KEY,
+    claim_id TEXT NOT NULL REFERENCES claims(claim_id),
+    assessed_at TEXT NOT NULL,
+    rubric_version TEXT NOT NULL,
+    evidence_strength INTEGER NOT NULL,      -- 0..100 ordinal rubric; NOT probability
+    source_quality INTEGER,                   -- 0..100 context-specific profile aggregate
+    corroboration INTEGER,                    -- 0..100 independent evidence support
+    context_integrity INTEGER,                -- 0..100 completeness/context assessment
+    counterevidence INTEGER,                  -- 0..100 strength of credible contrary evidence
+    uncertainty INTEGER,                      -- 0..100 unresolved material uncertainty
+    reviewer_type TEXT NOT NULL,              -- human | automated_triage | adjudicated
+    reviewer_id TEXT,
+    rationale TEXT NOT NULL,
+    calibration_cohort TEXT
+);
+
+CREATE TABLE IF NOT EXISTS narrative_metrics (
+    metric_id TEXT PRIMARY KEY,
+    cluster_id TEXT NOT NULL,
+    platform TEXT NOT NULL,
+    window_start TEXT NOT NULL,
+    window_end TEXT NOT NULL,
+    observed_posts INTEGER,
+    unique_accounts INTEGER,
+    engagement_count INTEGER,
+    repost_count INTEGER,
+    velocity_per_hour REAL,
+    reach_estimate REAL,
+    geographic_coverage TEXT,
+    collection_method TEXT NOT NULL,
+    api_or_sample_coverage REAL,
+    deduplication_version TEXT,
+    bot_or_coordination_signal REAL,
+    notes TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_narrative_cluster_window
+    ON narrative_metrics(cluster_id, window_start);
+
+
 CREATE TABLE IF NOT EXISTS ingestion_runs (
     run_id INTEGER PRIMARY KEY AUTOINCREMENT,
     adapter TEXT NOT NULL,
@@ -254,6 +346,8 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
     ):
         if column not in event_columns:
             conn.execute(f"ALTER TABLE events ADD COLUMN {column} {declaration}")
+    # Idempotent additive information-environment tables are created by DDL.
+    # Keep the migration note explicit so older SQLite files are upgraded safely.
     conn.executemany(
         """
         INSERT INTO indicators
