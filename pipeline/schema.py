@@ -141,9 +141,9 @@ INDICATORS = [
 
 SERIES = [
     # IND-01 Interpersonal & racial trust
-    ("gss_trust_pct", "IND-01", "GSS Interpersonal Trust ('Can be trusted')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 1, "Weighted by WTSSNRPS; TRUST==1"),
-    ("gss_fair_pct", "IND-01", "GSS People Try to Be Fair", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS; FAIR==2"),
-    ("gss_helpful_pct", "IND-01", "GSS People Try to Be Helpful", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS; HELPFUL==1"),
+    ("gss_trust_pct", "IND-01", "GSS Interpersonal Trust ('Can be trusted')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 1, "Weighted by WTSSNRPS; TRUST==1"),
+    ("gss_fair_pct", "IND-01", "GSS People Try to Be Fair", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 0, "Weighted by WTSSNRPS; FAIR==2"),
+    ("gss_helpful_pct", "IND-01", "GSS People Try to Be Helpful", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 0, "Weighted by WTSSNRPS; HELPFUL==1"),
     ("fbi_hate_crime_incidents", "IND-01", "FBI Reported Hate Crime Incidents (Total)", "DOJ / FBI UCR", "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics", "incidents", "annual", "up", "Low-Medium", 450, 0, "Reporting-sensitive; includes population coverage_pct"),
     ("fbi_hate_crime_race_incidents", "IND-01", "FBI Reported Hate Crime Incidents (Race/Ethnicity)", "DOJ / FBI UCR", "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics", "incidents", "annual", "up", "Low-Medium", 450, 0, "Single-bias Race/Ethnicity/Ancestry incidents"),
     ("fred_umcsent", "IND-01", "University of Michigan Consumer Sentiment (UMCSENT)", "FRED / UMich", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UMCSENT", "index", "monthly", "down", "High", 75, 0, "Higher-frequency monthly public confidence proxy alongside biennial GSS"),
@@ -157,7 +157,7 @@ SERIES = [
     ("fbi_violent_crime_rate_raw", "IND-03", "FBI National Violent Crime Rate (All Months incl. Lagged)", "FBI CDE", "https://cde.ucr.cjis.gov/LATEST/summarized/national/violent-crime?from=01-2020&to=12-2026", "per 100k", "monthly", "up", "Low-Medium", 90, 0, "Unfiltered monthly series with coverage_pct stored on every row"),
 
     # IND-04 Misinformation & information integrity
-    ("gss_conpress_pct", "IND-04", "GSS Confidence in the Press ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium", 450, 1, "Survey anchor for #4; weighted by WTSSNRPS"),
+    ("gss_conpress_pct", "IND-04", "GSS Confidence in the Press ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium", 1000, 1, "Survey anchor for #4; weighted by WTSSNRPS"),
     ("gallup_tv_news_conf_pct", "IND-04", "Gallup Confidence in Television News", "Gallup", "https://news.gallup.com/poll/1597/confidence-institutions.aspx", "%", "annual", "down", "Medium", 450, 0, "Great deal / quite a lot"),
     ("gallup_mass_media_trust_pct", "IND-04", "Gallup Trust in Mass Media (Full/Accurate/Fair)", "Gallup Governance Poll", "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "%", "annual", "down", "Medium-High", 450, 0, "Great deal / fair amount; annual 2010-2026 proxy alongside biennial GSS press confidence"),
     ("event_misinfo_count", "IND-04", "Misinformation / Disinformation Candidate Events", "GDELT + DOJ", "https://www.justice.gov/api/v1/press_releases.json", "events", "event", "up", "Low", 14, 0, "Candidate events pending Step 3 rubric scoring"),
@@ -170,9 +170,9 @@ SERIES = [
 
     # IND-06 Trust in government & courts
     ("pew_trust_govt_pct", "IND-06", "Pew Public Trust in Federal Government", "Pew Research", "https://www.pewresearch.org/politics/2025/12/04/public-trust-in-government-1958-2025/", "%", "annual", "down", "Medium-High", 450, 1, "Trust government in Washington always / most of the time"),
-    ("gss_conjudge_pct", "IND-06", "GSS Confidence in Supreme Court ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS"),
-    ("gss_conlegis_pct", "IND-06", "GSS Confidence in Congress ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS"),
-    ("gss_confed_pct", "IND-06", "GSS Confidence in Executive Branch ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS"),
+    ("gss_conjudge_pct", "IND-06", "GSS Confidence in Supreme Court ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 0, "Weighted by WTSSNRPS"),
+    ("gss_conlegis_pct", "IND-06", "GSS Confidence in Congress ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 0, "Weighted by WTSSNRPS"),
+    ("gss_confed_pct", "IND-06", "GSS Confidence in Executive Branch ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 1000, 0, "Weighted by WTSSNRPS"),
     ("gallup_scotus_conf_pct", "IND-06", "Gallup Confidence in U.S. Supreme Court", "Gallup", "https://news.gallup.com/poll/1597/confidence-institutions.aspx", "%", "annual", "down", "Medium-High", 450, 0, "Great deal / quite a lot"),
     ("fred_epu_index", "IND-06", "US Economic Policy Uncertainty Index (USEPUINDXM)", "FRED / Baker-Bloom-Davis", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USEPUINDXM", "index", "monthly", "up", "High", 75, 0, "Higher-frequency monthly institutional/policy uncertainty proxy alongside Pew & biennial GSS"),
     ("gallup_fed_domestic_trust_pct", "IND-06", "Gallup Trust in Federal Govt — Domestic Problems (Q.10B)", "Gallup Governance Poll", "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "%", "annual", "down", "Medium-High", 450, 0, "Great deal / fair amount; annual 2009-2026 proxy alongside Pew & biennial GSS"),
@@ -227,7 +227,7 @@ SERIES = [
     ("fred_deficit_pct_gdp", "IND-14", "Federal Surplus/Deficit as % of GDP (FYFSGDA188S)", "FRED", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=FYFSGDA188S", "%", "annual", "down", "High", 450, 0, "Negative = deficit; lower is worse"),
 
     # IND-15 Charitable giving & volunteerism
-    ("cps_formal_volunteering_pct", "IND-15", "CPS Formal Volunteering Rate (Ages 16+)", "Census CPS CEV", "https://www2.census.gov/programs-surveys/cps/datasets/2025/supp/sep25pub.csv", "%", "biennial", "down", "High", 450, 1, "PES16==1 or PES16A==1, weighted by PWSSWGT"),
+    ("cps_formal_volunteering_pct", "IND-15", "CPS Formal Volunteering Rate (Ages 16+)", "Census CPS CEV", "https://www2.census.gov/programs-surveys/cps/datasets/2025/supp/sep25pub.csv", "%", "biennial", "down", "High", 1000, 1, "PES16==1 or PES16A==1, weighted by PWSSWGT"),
     ("giving_usa_total_bil", "IND-15", "Giving USA Total Charitable Giving", "Giving USA", "https://givingusa.org/looking-beyond-the-headlines-what-giving-usa-2026-means-for-nonprofit-leaders/", "USD Billions", "annual", "down", "Medium-High", 450, 0, "Annual headline estimate"),
 
     # Supporting series (SUP-01 .. SUP-05)
