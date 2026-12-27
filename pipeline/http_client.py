@@ -90,23 +90,34 @@ def fetch_cached_file(
     cache_filename: str,
     *,
     max_age_hours: float = 168.0,
-    max_stale_hours: float = 720.0,
+    max_stale_hours: Optional[float] = None,
     timeout: int = 60,
 ) -> Tuple[Path, str, bool]:
     """
     Download or reuse a cached file under data/cache/.
 
     Fresh entries are reused for max_age_hours. On refresh failure, stale data
-    may be used only up to max_stale_hours (30 days by default). Older data
-    fails closed rather than silently feeding an arbitrarily old source into
-    downstream metrics. Stale fallback is logged as a warning.
+    may be used only up to max_stale_hours. When not explicitly set, the stale
+    limit is the greater of 30 days and the requested freshness window. Older
+    data fails closed rather than silently feeding an arbitrarily old source
+    into downstream metrics. Stale fallback is logged as a warning.
 
     Returns (local_path, sha256_hex, used_cache).
     """
-    if not cache_filename or Path(cache_filename).name != cache_filename or cache_filename in {".", ".."}:
+    if (
+        not cache_filename
+        or Path(cache_filename).name != cache_filename
+        or "/" in cache_filename
+        or "\\" in cache_filename
+        or cache_filename in {".", ".."}
+    ):
         raise ValueError("cache_filename must be a plain filename inside the cache directory")
-    if max_age_hours < 0 or max_stale_hours < max_age_hours:
-        raise ValueError("max_stale_hours must be >= max_age_hours >= 0")
+    if max_age_hours < 0:
+        raise ValueError("max_age_hours must be >= 0")
+    if max_stale_hours is None:
+        max_stale_hours = max(720.0, max_age_hours)
+    if max_stale_hours < max_age_hours:
+        raise ValueError("max_stale_hours must be >= max_age_hours")
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     local_path = CACHE_DIR / cache_filename
