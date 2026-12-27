@@ -30,6 +30,8 @@
     selected: { type: "indicator", id: null }
   };
 
+  let timelineRenderFrame = null;
+
   const SERIES_COLORS = ["#1d4ed8", "#0f766e", "#b45309"];
   const SCORE_COLORS = { severity: "#1d4ed8", systemic_risk: "#0f766e", urgency: "#b45309" };
 
@@ -654,12 +656,23 @@
     return { base, filtered };
   }
 
+  function syncSelectionState() {
+    document.querySelectorAll("[data-ind-id]").forEach((node) => {
+      const selected = state.selected.type === "indicator" && node.dataset.indId === state.selected.id;
+      node.classList.toggle("selected", selected);
+      if (node.hasAttribute("aria-pressed")) node.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+    document.querySelectorAll("[data-pattern-id]").forEach((node) => {
+      const selected = state.selected.type === "pattern" && node.dataset.patternId === state.selected.id;
+      node.classList.toggle("selected", selected);
+      node.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+  }
+
   function selectItem(type, id, openDrawer) {
     if (openDrawer && usesDrawer() && !state.inspectorOpen && !state.drawerReturnFocus) state.drawerReturnFocus = document.activeElement;
     state.selected = { type, id };
-    renderWatchlist();
-    renderPatterns();
-    renderBrief();
+    syncSelectionState();
     renderInspector(Boolean(openDrawer));
   }
 
@@ -1557,7 +1570,7 @@
     }
   }
 
-  function setTimelineIndex(next) {
+  function setTimelineIndex(next, schedule = false) {
     const rows = visibleCheckpoints();
     if (!rows.length) {
       state.timelineIndex = null;
@@ -1566,7 +1579,17 @@
     } else {
       state.timelineIndex = Math.max(0, Math.min(rows.length - 1, next));
     }
-    renderTimeline();
+    if (!schedule) {
+      if (timelineRenderFrame !== null) cancelAnimationFrame(timelineRenderFrame);
+      timelineRenderFrame = null;
+      renderTimeline();
+      return;
+    }
+    if (timelineRenderFrame !== null) cancelAnimationFrame(timelineRenderFrame);
+    timelineRenderFrame = requestAnimationFrame(() => {
+      timelineRenderFrame = null;
+      renderTimeline();
+    });
   }
 
   function wireControls() {
@@ -1616,7 +1639,7 @@
 
     const slider = document.getElementById("timeline-slider");
     if (slider) {
-      slider.addEventListener("input", () => setTimelineIndex(Number(slider.value)));
+      slider.addEventListener("input", () => setTimelineIndex(Number(slider.value), true));
     }
     document.getElementById("timeline-prev")?.addEventListener("click", () => {
       const rows = visibleCheckpoints();
