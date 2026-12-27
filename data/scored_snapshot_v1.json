@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.1",
-  "snapshot_id": "snap_2026-12-27T02:31:26Z",
-  "generated_at": "2026-12-27T02:31:26Z",
+  "snapshot_id": "snap_2026-12-27T03:35:48Z",
+  "generated_at": "2026-12-27T03:35:48Z",
   "spec_version": "1.0.0",
   "config_hash": "sha256:73b0b4dbfec608fc",
   "scope": "US",
@@ -89,7 +89,7 @@
       "scored_indicator_count": 2,
       "severity": 34.3,
       "systemic_risk": 12.8,
-      "urgency": 0.0
+      "urgency": 0.2
     },
     "financial_system": {
       "scored_indicator_count": 4,
@@ -136,10 +136,10 @@
       "measurement_confidence": {
         "level": "medium",
         "score": 57,
-        "reason": "5 series \u00b7 9 pts \u00b7 stale (939d)",
+        "reason": "7 series \u00b7 9 pts \u00b7 stale (939d)",
         "factors": {
           "source_reliability": "medium_high",
-          "series_count": 5,
+          "series_count": 7,
           "primary_obs_count": 9,
           "is_stale": true,
           "data_age_days": 939,
@@ -292,7 +292,7 @@
           "geographic_breakdown": null,
           "source_name": "DOJ / FBI UCR",
           "source_url": "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics",
-          "source_hash": "b217f526e65675a111ab009c18b4d07c759287efeb227c42090ff2ec7fab58cf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
           "history_points": [
             {
               "date": "2023-12-31",
@@ -340,11 +340,387 @@
           "geographic_breakdown": null,
           "source_name": "DOJ / FBI UCR",
           "source_url": "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics",
-          "source_hash": "b217f526e65675a111ab009c18b4d07c759287efeb227c42090ff2ec7fab58cf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
           "history_points": [
             {
               "date": "2024-12-31",
               "value": 5866.0
+            }
+          ]
+        },
+        {
+          "series_id": "fred_umcsent",
+          "indicator_id": "IND-01",
+          "label": "University of Michigan Consumer Sentiment (UMCSENT)",
+          "unit": "index",
+          "cadence": "monthly",
+          "worse_direction": "lower",
+          "is_primary": false,
+          "reliability": "high",
+          "current_value": 51.5,
+          "observation_date": "2026-11-01",
+          "previous_value": 48.0,
+          "previous_date": "2026-10-01",
+          "delta_1y_abs": 0.5,
+          "delta_1y_pct": 0.98,
+          "delta_5y_pct": -23.59,
+          "historical_avg": 77.2802,
+          "history_span_years": 10.83,
+          "history_obs_count": 131,
+          "normalization_mode": "historical_percentile",
+          "level_percentile": 0.9389,
+          "level_stress": 0.9145,
+          "direction": "improving",
+          "speed": 0.0,
+          "accelerating": false,
+          "accel_mag": 0.0,
+          "data_age_days": 56,
+          "is_stale": false,
+          "staleness_reason": null,
+          "coverage_pct": null,
+          "reporting_status": "not_applicable",
+          "reporting_notes": null,
+          "confidence_cap": "high",
+          "geographic_breakdown": null,
+          "source_name": "FRED / UMich",
+          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UMCSENT&cosd=2016-01-01",
+          "source_hash": "4b950966c93c3ed008db1a26c533e8456f8d45286ef44bbe871f059a13988d53",
+          "history_points": [
+            {
+              "date": "2016-01-01",
+              "value": 92.0
+            },
+            {
+              "date": "2016-03-01",
+              "value": 91.0
+            },
+            {
+              "date": "2016-05-01",
+              "value": 94.7
+            },
+            {
+              "date": "2016-07-01",
+              "value": 90.0
+            },
+            {
+              "date": "2016-09-01",
+              "value": 91.2
+            },
+            {
+              "date": "2016-11-01",
+              "value": 93.8
+            },
+            {
+              "date": "2017-02-01",
+              "value": 96.3
+            },
+            {
+              "date": "2017-04-01",
+              "value": 97.0
+            },
+            {
+              "date": "2017-06-01",
+              "value": 95.0
+            },
+            {
+              "date": "2017-08-01",
+              "value": 96.8
+            },
+            {
+              "date": "2017-10-01",
+              "value": 100.7
+            },
+            {
+              "date": "2018-01-01",
+              "value": 95.7
+            },
+            {
+              "date": "2018-03-01",
+              "value": 101.4
+            },
+            {
+              "date": "2018-05-01",
+              "value": 98.0
+            },
+            {
+              "date": "2018-07-01",
+              "value": 97.9
+            },
+            {
+              "date": "2018-09-01",
+              "value": 100.1
+            },
+            {
+              "date": "2018-11-01",
+              "value": 97.5
+            },
+            {
+              "date": "2019-02-01",
+              "value": 93.8
+            },
+            {
+              "date": "2019-04-01",
+              "value": 97.2
+            },
+            {
+              "date": "2019-06-01",
+              "value": 98.2
+            },
+            {
+              "date": "2019-08-01",
+              "value": 89.8
+            },
+            {
+              "date": "2019-10-01",
+              "value": 95.5
+            },
+            {
+              "date": "2020-01-01",
+              "value": 99.8
+            },
+            {
+              "date": "2020-03-01",
+              "value": 89.1
+            },
+            {
+              "date": "2020-05-01",
+              "value": 72.3
+            },
+            {
+              "date": "2020-07-01",
+              "value": 72.5
+            },
+            {
+              "date": "2020-09-01",
+              "value": 80.4
+            },
+            {
+              "date": "2020-11-01",
+              "value": 76.9
+            },
+            {
+              "date": "2021-02-01",
+              "value": 76.8
+            },
+            {
+              "date": "2021-04-01",
+              "value": 88.3
+            },
+            {
+              "date": "2021-06-01",
+              "value": 85.5
+            },
+            {
+              "date": "2021-08-01",
+              "value": 70.3
+            },
+            {
+              "date": "2021-10-01",
+              "value": 71.7
+            },
+            {
+              "date": "2022-01-01",
+              "value": 67.2
+            },
+            {
+              "date": "2022-03-01",
+              "value": 59.4
+            },
+            {
+              "date": "2022-05-01",
+              "value": 58.4
+            },
+            {
+              "date": "2022-07-01",
+              "value": 51.5
+            },
+            {
+              "date": "2022-09-01",
+              "value": 58.6
+            },
+            {
+              "date": "2022-11-01",
+              "value": 56.7
+            },
+            {
+              "date": "2023-02-01",
+              "value": 66.9
+            },
+            {
+              "date": "2023-04-01",
+              "value": 63.7
+            },
+            {
+              "date": "2023-06-01",
+              "value": 64.2
+            },
+            {
+              "date": "2023-08-01",
+              "value": 69.4
+            },
+            {
+              "date": "2023-10-01",
+              "value": 63.8
+            },
+            {
+              "date": "2024-01-01",
+              "value": 79.0
+            },
+            {
+              "date": "2024-03-01",
+              "value": 79.4
+            },
+            {
+              "date": "2024-05-01",
+              "value": 69.1
+            },
+            {
+              "date": "2024-07-01",
+              "value": 66.4
+            },
+            {
+              "date": "2024-09-01",
+              "value": 70.1
+            },
+            {
+              "date": "2024-11-01",
+              "value": 71.8
+            },
+            {
+              "date": "2025-02-01",
+              "value": 64.7
+            },
+            {
+              "date": "2025-04-01",
+              "value": 52.2
+            },
+            {
+              "date": "2025-06-01",
+              "value": 60.7
+            },
+            {
+              "date": "2025-08-01",
+              "value": 58.2
+            },
+            {
+              "date": "2025-10-01",
+              "value": 53.6
+            },
+            {
+              "date": "2026-01-01",
+              "value": 56.4
+            },
+            {
+              "date": "2026-03-01",
+              "value": 53.3
+            },
+            {
+              "date": "2026-05-01",
+              "value": 44.8
+            },
+            {
+              "date": "2026-07-01",
+              "value": 55.2
+            },
+            {
+              "date": "2026-11-01",
+              "value": 51.5
+            }
+          ]
+        },
+        {
+          "series_id": "gallup_american_people_trust_pct",
+          "indicator_id": "IND-01",
+          "label": "Gallup Trust in the American People (Q.16)",
+          "unit": "%",
+          "cadence": "annual",
+          "worse_direction": "lower",
+          "is_primary": false,
+          "reliability": "medium_high",
+          "current_value": 51.0,
+          "observation_date": "2026-09-17",
+          "previous_value": 53.0,
+          "previous_date": "2025-09-16",
+          "delta_1y_abs": -2.0,
+          "delta_1y_pct": -3.77,
+          "delta_5y_pct": -7.27,
+          "historical_avg": 57.7143,
+          "history_span_years": 15.02,
+          "history_obs_count": 14,
+          "normalization_mode": "historical_percentile",
+          "level_percentile": 0.9643,
+          "level_stress": 0.95,
+          "direction": "deteriorating",
+          "speed": 1.0,
+          "accelerating": true,
+          "accel_mag": 0.866,
+          "data_age_days": 101,
+          "is_stale": false,
+          "staleness_reason": null,
+          "coverage_pct": null,
+          "reporting_status": "actual_deterioration",
+          "reporting_notes": null,
+          "confidence_cap": "high",
+          "geographic_breakdown": null,
+          "source_name": "Gallup Governance Poll",
+          "source_url": "https://news.gallup.com/file/poll/715379/261013Trust.pdf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
+          "history_points": [
+            {
+              "date": "2011-09-11",
+              "value": 67.0
+            },
+            {
+              "date": "2012-09-09",
+              "value": 64.0
+            },
+            {
+              "date": "2013-09-08",
+              "value": 61.0
+            },
+            {
+              "date": "2014-09-07",
+              "value": 59.0
+            },
+            {
+              "date": "2015-09-13",
+              "value": 57.0
+            },
+            {
+              "date": "2016-09-11",
+              "value": 56.0
+            },
+            {
+              "date": "2017-09-10",
+              "value": 62.0
+            },
+            {
+              "date": "2018-09-12",
+              "value": 58.0
+            },
+            {
+              "date": "2020-09-13",
+              "value": 56.0
+            },
+            {
+              "date": "2021-09-17",
+              "value": 55.0
+            },
+            {
+              "date": "2023-09-23",
+              "value": 55.0
+            },
+            {
+              "date": "2024-09-15",
+              "value": 54.0
+            },
+            {
+              "date": "2025-09-16",
+              "value": 53.0
+            },
+            {
+              "date": "2026-09-17",
+              "value": 51.0
             }
           ]
         },
@@ -1249,7 +1625,7 @@
         "reason": "event count \u00b7 awaiting rubric",
         "factors": {
           "source_reliability": "low",
-          "series_count": 3,
+          "series_count": 4,
           "primary_obs_count": 10,
           "is_stale": true,
           "data_age_days": 939,
@@ -1385,6 +1761,114 @@
           ]
         },
         {
+          "series_id": "gallup_mass_media_trust_pct",
+          "indicator_id": "IND-04",
+          "label": "Gallup Trust in Mass Media (Full/Accurate/Fair)",
+          "unit": "%",
+          "cadence": "annual",
+          "worse_direction": "lower",
+          "is_primary": false,
+          "reliability": "medium_high",
+          "current_value": 33.0,
+          "observation_date": "2026-09-17",
+          "previous_value": 28.0,
+          "previous_date": "2025-09-16",
+          "delta_1y_abs": 5.0,
+          "delta_1y_pct": 17.86,
+          "delta_5y_pct": -8.33,
+          "historical_avg": 37.8824,
+          "history_span_years": 16.01,
+          "history_obs_count": 17,
+          "normalization_mode": "historical_percentile",
+          "level_percentile": 0.7353,
+          "level_stress": 0.6294,
+          "direction": "improving",
+          "speed": 0.0,
+          "accelerating": false,
+          "accel_mag": 0.0,
+          "data_age_days": 101,
+          "is_stale": false,
+          "staleness_reason": null,
+          "coverage_pct": null,
+          "reporting_status": "not_applicable",
+          "reporting_notes": null,
+          "confidence_cap": "high",
+          "geographic_breakdown": null,
+          "source_name": "Gallup Governance Poll",
+          "source_url": "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
+          "history_points": [
+            {
+              "date": "2010-09-15",
+              "value": 43.0
+            },
+            {
+              "date": "2011-09-15",
+              "value": 44.0
+            },
+            {
+              "date": "2012-09-15",
+              "value": 40.0
+            },
+            {
+              "date": "2013-09-15",
+              "value": 44.0
+            },
+            {
+              "date": "2014-09-15",
+              "value": 40.0
+            },
+            {
+              "date": "2015-09-15",
+              "value": 40.0
+            },
+            {
+              "date": "2016-09-15",
+              "value": 32.0
+            },
+            {
+              "date": "2017-09-15",
+              "value": 41.0
+            },
+            {
+              "date": "2018-09-15",
+              "value": 45.0
+            },
+            {
+              "date": "2019-09-15",
+              "value": 41.0
+            },
+            {
+              "date": "2020-09-15",
+              "value": 40.0
+            },
+            {
+              "date": "2021-09-15",
+              "value": 36.0
+            },
+            {
+              "date": "2022-09-15",
+              "value": 34.0
+            },
+            {
+              "date": "2023-09-15",
+              "value": 32.0
+            },
+            {
+              "date": "2024-09-15",
+              "value": 31.0
+            },
+            {
+              "date": "2025-09-16",
+              "value": 28.0
+            },
+            {
+              "date": "2026-09-17",
+              "value": 33.0
+            }
+          ]
+        },
+        {
           "series_id": "gallup_tv_news_conf_pct",
           "indicator_id": "IND-04",
           "label": "Gallup Confidence in Television News",
@@ -1420,7 +1904,7 @@
           "geographic_breakdown": null,
           "source_name": "Gallup",
           "source_url": "https://news.gallup.com/poll/1597/confidence-institutions.aspx",
-          "source_hash": "b217f526e65675a111ab009c18b4d07c759287efeb227c42090ff2ec7fab58cf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
           "history_points": [
             {
               "date": "2021-06-01",
@@ -1461,22 +1945,22 @@
       "current_value": 662.0,
       "observation_date": "2025-12-31",
       "unit": "complaints",
-      "direction": "unknown",
+      "direction": "stable",
       "accelerating": false,
       "reliability": "low_medium",
       "data_age_days": 361,
       "is_stale": false,
       "staleness_reason": null,
       "reporting_status": "mixed",
-      "confidence_cap": "low",
+      "confidence_cap": "moderate",
       "measurement_confidence": {
-        "level": "low",
-        "score": 15,
-        "reason": "1 obs \u00b7 mixed reporting",
+        "level": "medium",
+        "score": 19,
+        "reason": "4 obs \u00b7 thin history \u00b7 mixed reporting",
         "factors": {
           "source_reliability": "low_medium",
-          "series_count": 3,
-          "primary_obs_count": 1,
+          "series_count": 4,
+          "primary_obs_count": 4,
           "is_stale": false,
           "data_age_days": 361,
           "reporting_status": "mixed",
@@ -1489,7 +1973,7 @@
           "value": 41.5,
           "inputs": {
             "level_stress": 0.4715,
-            "level_percentile": null,
+            "level_percentile": 0.875,
             "normalization_mode": "fixed_anchor",
             "w_sev": 0.7
           }
@@ -1503,10 +1987,10 @@
           }
         },
         "urgency": {
-          "value": 0.0,
+          "value": 0.3,
           "inputs": {
-            "active_pressure": 0.0,
-            "speed": 0.0,
+            "active_pressure": 0.0037,
+            "speed": 0.0068,
             "accel_mag": 0.0,
             "stale_urgency_decay": 1.0,
             "healthy_level_urgency_mult": 1.0,
@@ -1527,19 +2011,19 @@
           "reliability": "low_medium",
           "current_value": 662.0,
           "observation_date": "2025-12-31",
-          "previous_value": null,
-          "previous_date": null,
+          "previous_value": 659.0,
+          "previous_date": "2020-12-31",
           "delta_1y_abs": null,
           "delta_1y_pct": null,
-          "delta_5y_pct": null,
-          "historical_avg": 662.0,
-          "history_span_years": 0.0,
-          "history_obs_count": 1,
+          "delta_5y_pct": 0.46,
+          "historical_avg": 555.25,
+          "history_span_years": 7.0,
+          "history_obs_count": 4,
           "normalization_mode": "fixed_anchor",
-          "level_percentile": null,
+          "level_percentile": 0.875,
           "level_stress": 0.4715,
-          "direction": "unknown",
-          "speed": 0.0,
+          "direction": "stable",
+          "speed": 0.0068,
           "accelerating": false,
           "accel_mag": 0.0,
           "data_age_days": 361,
@@ -1554,6 +2038,18 @@
           "source_url": "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf",
           "source_hash": "7d1fe453237654d2edcf89b0dd6b8b4b2e633fc1d5d5cfbd7dad5f7c1604a0a2",
           "history_points": [
+            {
+              "date": "2018-12-31",
+              "value": 493.0
+            },
+            {
+              "date": "2019-12-31",
+              "value": 407.0
+            },
+            {
+              "date": "2020-12-31",
+              "value": 659.0
+            },
             {
               "date": "2025-12-31",
               "value": 662.0
@@ -1697,23 +2193,23 @@
           "worse_direction": "higher",
           "is_primary": false,
           "reliability": "low_medium",
-          "current_value": 7900000.0,
+          "current_value": 7907609.0,
           "observation_date": "2025-12-31",
-          "previous_value": null,
-          "previous_date": null,
+          "previous_value": 4428766.0,
+          "previous_date": "2020-12-31",
           "delta_1y_abs": null,
           "delta_1y_pct": null,
-          "delta_5y_pct": null,
-          "historical_avg": 7900000.0,
-          "history_span_years": 0.0,
-          "history_obs_count": 1,
+          "delta_5y_pct": 78.55,
+          "historical_avg": 3889284.25,
+          "history_span_years": 7.0,
+          "history_obs_count": 4,
           "normalization_mode": "fixed_anchor",
-          "level_percentile": null,
-          "level_stress": 0.3,
-          "direction": "unknown",
-          "speed": 0.0,
-          "accelerating": false,
-          "accel_mag": 0.0,
+          "level_percentile": 0.875,
+          "level_stress": 0.825,
+          "direction": "deteriorating",
+          "speed": 1.0,
+          "accelerating": true,
+          "accel_mag": 0.5556,
           "data_age_days": 361,
           "is_stale": false,
           "staleness_reason": null,
@@ -1727,8 +2223,104 @@
           "source_hash": "7d1fe453237654d2edcf89b0dd6b8b4b2e633fc1d5d5cfbd7dad5f7c1604a0a2",
           "history_points": [
             {
+              "date": "2018-12-31",
+              "value": 1006379.0
+            },
+            {
+              "date": "2019-12-31",
+              "value": 2214383.0
+            },
+            {
+              "date": "2020-12-31",
+              "value": 4428766.0
+            },
+            {
               "date": "2025-12-31",
-              "value": 7900000.0
+              "value": 7907609.0
+            }
+          ]
+        },
+        {
+          "series_id": "irs_exempt_revocations_annual",
+          "indicator_id": "IND-05",
+          "label": "IRS Auto-Revocations of Tax-Exempt Status (Annual)",
+          "unit": "organizations",
+          "cadence": "annual",
+          "worse_direction": "higher",
+          "is_primary": false,
+          "reliability": "high",
+          "current_value": 56127.0,
+          "observation_date": "2025-12-31",
+          "previous_value": 63790.0,
+          "previous_date": "2024-12-31",
+          "delta_1y_abs": -7663.0,
+          "delta_1y_pct": -12.01,
+          "delta_5y_pct": 41.24,
+          "historical_avg": 54225.0909,
+          "history_span_years": 10.0,
+          "history_obs_count": 11,
+          "normalization_mode": "historical_percentile",
+          "level_percentile": 0.5909,
+          "level_stress": 0.4273,
+          "direction": "improving",
+          "speed": 0.0,
+          "accelerating": false,
+          "accel_mag": 0.0,
+          "data_age_days": 361,
+          "is_stale": false,
+          "staleness_reason": null,
+          "coverage_pct": null,
+          "reporting_status": "not_applicable",
+          "reporting_notes": null,
+          "confidence_cap": "high",
+          "geographic_breakdown": null,
+          "source_name": "IRS Exempt Organizations",
+          "source_url": "https://apps.irs.gov/pub/epostcard/data-download-revocation.zip",
+          "source_hash": "e181b75151d6f1bb9af79a1a16189cfd0902ccf67aa3e0413e05e822181f5b0f",
+          "history_points": [
+            {
+              "date": "2015-12-31",
+              "value": 35878.0
+            },
+            {
+              "date": "2016-12-31",
+              "value": 44189.0
+            },
+            {
+              "date": "2017-12-31",
+              "value": 86000.0
+            },
+            {
+              "date": "2018-12-31",
+              "value": 63663.0
+            },
+            {
+              "date": "2019-12-31",
+              "value": 41365.0
+            },
+            {
+              "date": "2020-12-31",
+              "value": 39740.0
+            },
+            {
+              "date": "2021-12-31",
+              "value": 48390.0
+            },
+            {
+              "date": "2022-12-31",
+              "value": 55469.0
+            },
+            {
+              "date": "2023-12-31",
+              "value": 61865.0
+            },
+            {
+              "date": "2024-12-31",
+              "value": 63790.0
+            },
+            {
+              "date": "2025-12-31",
+              "value": 56127.0
             }
           ]
         }
@@ -1760,10 +2352,10 @@
       "measurement_confidence": {
         "level": "medium",
         "score": 64,
-        "reason": "5 series \u00b7 5 pts \u00b7 stale (482d)",
+        "reason": "7 series \u00b7 5 pts \u00b7 stale (482d)",
         "factors": {
           "source_reliability": "medium_high",
-          "series_count": 5,
+          "series_count": 7,
           "primary_obs_count": 5,
           "is_stale": true,
           "data_age_days": 482,
@@ -1840,7 +2432,7 @@
           "geographic_breakdown": null,
           "source_name": "Pew Research",
           "source_url": "https://www.pewresearch.org/politics/2025/12/04/public-trust-in-government-1958-2025/",
-          "source_hash": "b217f526e65675a111ab009c18b4d07c759287efeb227c42090ff2ec7fab58cf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
           "history_points": [
             {
               "date": "2021-04-01",
@@ -1861,6 +2453,398 @@
             {
               "date": "2025-09-01",
               "value": 17.0
+            }
+          ]
+        },
+        {
+          "series_id": "fred_epu_index",
+          "indicator_id": "IND-06",
+          "label": "US Economic Policy Uncertainty Index (USEPUINDXM)",
+          "unit": "index",
+          "cadence": "monthly",
+          "worse_direction": "higher",
+          "is_primary": false,
+          "reliability": "high",
+          "current_value": 185.9144,
+          "observation_date": "2026-11-01",
+          "previous_value": 157.5411,
+          "previous_date": "2026-10-01",
+          "delta_1y_abs": -32.8517,
+          "delta_1y_pct": -15.02,
+          "delta_5y_pct": 22.89,
+          "historical_avg": 158.6727,
+          "history_span_years": 10.83,
+          "history_obs_count": 131,
+          "normalization_mode": "historical_percentile",
+          "level_percentile": 0.7519,
+          "level_stress": 0.6527,
+          "direction": "deteriorating",
+          "speed": 0.2919,
+          "accelerating": true,
+          "accel_mag": 0.5069,
+          "data_age_days": 56,
+          "is_stale": false,
+          "staleness_reason": null,
+          "coverage_pct": null,
+          "reporting_status": "actual_deterioration",
+          "reporting_notes": null,
+          "confidence_cap": "high",
+          "geographic_breakdown": null,
+          "source_name": "FRED / Baker-Bloom-Davis",
+          "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USEPUINDXM&cosd=2016-01-01",
+          "source_hash": "8b0e08de1e5b5cce68caeef429ea25a2b603b39da2b4ca82290a1906a19f8fb3",
+          "history_points": [
+            {
+              "date": "2016-01-01",
+              "value": 119.0152
+            },
+            {
+              "date": "2016-03-01",
+              "value": 104.1908
+            },
+            {
+              "date": "2016-05-01",
+              "value": 82.0413
+            },
+            {
+              "date": "2016-07-01",
+              "value": 121.9647
+            },
+            {
+              "date": "2016-09-01",
+              "value": 79.809
+            },
+            {
+              "date": "2016-11-01",
+              "value": 169.3778
+            },
+            {
+              "date": "2017-02-01",
+              "value": 133.3315
+            },
+            {
+              "date": "2017-04-01",
+              "value": 121.5706
+            },
+            {
+              "date": "2017-06-01",
+              "value": 98.759
+            },
+            {
+              "date": "2017-08-01",
+              "value": 109.1783
+            },
+            {
+              "date": "2017-10-01",
+              "value": 102.1606
+            },
+            {
+              "date": "2018-01-01",
+              "value": 123.6516
+            },
+            {
+              "date": "2018-03-01",
+              "value": 136.3343
+            },
+            {
+              "date": "2018-05-01",
+              "value": 124.9367
+            },
+            {
+              "date": "2018-07-01",
+              "value": 133.0863
+            },
+            {
+              "date": "2018-09-01",
+              "value": 102.6602
+            },
+            {
+              "date": "2018-11-01",
+              "value": 130.2239
+            },
+            {
+              "date": "2019-02-01",
+              "value": 106.9007
+            },
+            {
+              "date": "2019-04-01",
+              "value": 98.7367
+            },
+            {
+              "date": "2019-06-01",
+              "value": 150.1168
+            },
+            {
+              "date": "2019-08-01",
+              "value": 190.4632
+            },
+            {
+              "date": "2019-10-01",
+              "value": 118.4882
+            },
+            {
+              "date": "2020-01-01",
+              "value": 131.3911
+            },
+            {
+              "date": "2020-03-01",
+              "value": 283.1472
+            },
+            {
+              "date": "2020-05-01",
+              "value": 350.4598
+            },
+            {
+              "date": "2020-07-01",
+              "value": 305.9635
+            },
+            {
+              "date": "2020-09-01",
+              "value": 218.0583
+            },
+            {
+              "date": "2020-11-01",
+              "value": 246.7071
+            },
+            {
+              "date": "2021-02-01",
+              "value": 151.9329
+            },
+            {
+              "date": "2021-04-01",
+              "value": 124.8895
+            },
+            {
+              "date": "2021-06-01",
+              "value": 133.5789
+            },
+            {
+              "date": "2021-08-01",
+              "value": 133.8145
+            },
+            {
+              "date": "2021-10-01",
+              "value": 121.9515
+            },
+            {
+              "date": "2022-01-01",
+              "value": 139.2376
+            },
+            {
+              "date": "2022-03-01",
+              "value": 190.0124
+            },
+            {
+              "date": "2022-05-01",
+              "value": 168.0008
+            },
+            {
+              "date": "2022-07-01",
+              "value": 186.9214
+            },
+            {
+              "date": "2022-09-01",
+              "value": 174.1835
+            },
+            {
+              "date": "2022-11-01",
+              "value": 171.7373
+            },
+            {
+              "date": "2023-02-01",
+              "value": 120.1366
+            },
+            {
+              "date": "2023-04-01",
+              "value": 127.4214
+            },
+            {
+              "date": "2023-06-01",
+              "value": 141.0571
+            },
+            {
+              "date": "2023-08-01",
+              "value": 84.4931
+            },
+            {
+              "date": "2023-10-01",
+              "value": 117.6979
+            },
+            {
+              "date": "2024-01-01",
+              "value": 121.9639
+            },
+            {
+              "date": "2024-03-01",
+              "value": 93.204
+            },
+            {
+              "date": "2024-05-01",
+              "value": 103.8162
+            },
+            {
+              "date": "2024-07-01",
+              "value": 116.2961
+            },
+            {
+              "date": "2024-09-01",
+              "value": 105.8952
+            },
+            {
+              "date": "2024-11-01",
+              "value": 160.5206
+            },
+            {
+              "date": "2025-02-01",
+              "value": 228.6192
+            },
+            {
+              "date": "2025-04-01",
+              "value": 460.1143
+            },
+            {
+              "date": "2025-06-01",
+              "value": 253.8181
+            },
+            {
+              "date": "2025-08-01",
+              "value": 254.1274
+            },
+            {
+              "date": "2025-10-01",
+              "value": 217.5085
+            },
+            {
+              "date": "2026-01-01",
+              "value": 265.5133
+            },
+            {
+              "date": "2026-03-01",
+              "value": 263.582
+            },
+            {
+              "date": "2026-05-01",
+              "value": 247.6244
+            },
+            {
+              "date": "2026-07-01",
+              "value": 185.6914
+            },
+            {
+              "date": "2026-11-01",
+              "value": 185.9144
+            }
+          ]
+        },
+        {
+          "series_id": "gallup_fed_domestic_trust_pct",
+          "indicator_id": "IND-06",
+          "label": "Gallup Trust in Federal Govt \u2014 Domestic Problems (Q.10B)",
+          "unit": "%",
+          "cadence": "annual",
+          "worse_direction": "lower",
+          "is_primary": false,
+          "reliability": "medium_high",
+          "current_value": 33.0,
+          "observation_date": "2026-09-17",
+          "previous_value": 38.0,
+          "previous_date": "2025-09-16",
+          "delta_1y_abs": -5.0,
+          "delta_1y_pct": -13.16,
+          "delta_5y_pct": -15.38,
+          "historical_avg": 41.6111,
+          "history_span_years": 17.04,
+          "history_obs_count": 18,
+          "normalization_mode": "historical_percentile",
+          "level_percentile": 0.9722,
+          "level_stress": 0.9611,
+          "direction": "deteriorating",
+          "speed": 0.7263,
+          "accelerating": true,
+          "accel_mag": 1.0,
+          "data_age_days": 101,
+          "is_stale": false,
+          "staleness_reason": null,
+          "coverage_pct": null,
+          "reporting_status": "actual_deterioration",
+          "reporting_notes": null,
+          "confidence_cap": "high",
+          "geographic_breakdown": null,
+          "source_name": "Gallup Governance Poll",
+          "source_url": "https://news.gallup.com/file/poll/715379/261013Trust.pdf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
+          "history_points": [
+            {
+              "date": "2009-09-02",
+              "value": 51.0
+            },
+            {
+              "date": "2010-09-16",
+              "value": 46.0
+            },
+            {
+              "date": "2011-09-11",
+              "value": 43.0
+            },
+            {
+              "date": "2012-09-09",
+              "value": 51.0
+            },
+            {
+              "date": "2013-09-08",
+              "value": 42.0
+            },
+            {
+              "date": "2014-09-07",
+              "value": 40.0
+            },
+            {
+              "date": "2015-09-13",
+              "value": 38.0
+            },
+            {
+              "date": "2016-09-11",
+              "value": 44.0
+            },
+            {
+              "date": "2017-09-10",
+              "value": 45.0
+            },
+            {
+              "date": "2018-09-12",
+              "value": 45.0
+            },
+            {
+              "date": "2019-09-15",
+              "value": 39.0
+            },
+            {
+              "date": "2020-09-13",
+              "value": 41.0
+            },
+            {
+              "date": "2021-09-17",
+              "value": 39.0
+            },
+            {
+              "date": "2022-09-16",
+              "value": 40.0
+            },
+            {
+              "date": "2023-09-23",
+              "value": 37.0
+            },
+            {
+              "date": "2024-09-15",
+              "value": 37.0
+            },
+            {
+              "date": "2025-09-16",
+              "value": 38.0
+            },
+            {
+              "date": "2026-09-17",
+              "value": 33.0
             }
           ]
         },
@@ -1900,7 +2884,7 @@
           "geographic_breakdown": null,
           "source_name": "Gallup",
           "source_url": "https://news.gallup.com/poll/1597/confidence-institutions.aspx",
-          "source_hash": "b217f526e65675a111ab009c18b4d07c759287efeb227c42090ff2ec7fab58cf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
           "history_points": [
             {
               "date": "2021-06-01",
@@ -9766,7 +10750,7 @@
           "geographic_breakdown": null,
           "source_name": "Giving USA",
           "source_url": "https://givingusa.org/looking-beyond-the-headlines-what-giving-usa-2026-means-for-nonprofit-leaders/",
-          "source_hash": "b217f526e65675a111ab009c18b4d07c759287efeb227c42090ff2ec7fab58cf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
           "history_points": [
             {
               "date": "2023-12-31",
@@ -9890,7 +10874,7 @@
           "geographic_breakdown": null,
           "source_name": "Gallup",
           "source_url": "https://news.gallup.com/poll/1597/confidence-institutions.aspx",
-          "source_hash": "b217f526e65675a111ab009c18b4d07c759287efeb227c42090ff2ec7fab58cf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
           "history_points": [
             {
               "date": "2021-06-01",
@@ -10378,7 +11362,7 @@
           "geographic_breakdown": null,
           "source_name": "HUD AHAR",
           "source_url": "https://www.hud.gov/news/hud-no-26-090",
-          "source_hash": "b217f526e65675a111ab009c18b4d07c759287efeb227c42090ff2ec7fab58cf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
           "history_points": [
             {
               "date": "2016-01-31",
@@ -10506,7 +11490,7 @@
           "geographic_breakdown": null,
           "source_name": "Gallup World Poll",
           "source_url": "https://news.gallup.com/poll/715205/trust-elections-breaks-global-pattern.aspx",
-          "source_hash": "b217f526e65675a111ab009c18b4d07c759287efeb227c42090ff2ec7fab58cf",
+          "source_hash": "bb5c783446e65a4642aae7957a05260b0b1a521d9bf935aa858ce45b40da5cce",
           "history_points": [
             {
               "date": "2016-07-01",

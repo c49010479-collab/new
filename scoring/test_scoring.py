@@ -190,8 +190,8 @@ class TestScoringSpecV1(unittest.TestCase):
         self.assertLessEqual(ind12["scores"]["severity"]["value"], 30.0)
         self.assertLessEqual(ind12["scores"]["urgency"]["value"], 25.0)
 
-        # Single-point IND-05 -> low confidence; 3-point IND-13 -> medium confidence
-        self.assertEqual(by_id["IND-05"]["measurement_confidence"]["level"], "low")
+        # Multi-year backfilled IND-05 (IC3 2018-2020 & 2025 + IRS revocations 2015-2025) -> medium; 3-point IND-13 -> medium
+        self.assertEqual(by_id["IND-05"]["measurement_confidence"]["level"], "medium")
         self.assertEqual(by_id["IND-13"]["measurement_confidence"]["level"], "medium")
 
 if __name__ == "__main__":
