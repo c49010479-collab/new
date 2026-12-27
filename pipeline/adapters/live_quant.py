@@ -90,6 +90,8 @@ def ingest_fred(conn) -> int:
         ("FYFSGDA188S", "fred_deficit_pct_gdp", "%", "2016-01-01"),
         ("BAMLH0A0HYM2", "fred_hy_oas_spread", "%", "2020-01-01"),
         ("A191RL1Q225SBEA", "fred_real_gdp_growth", "%", "2016-01-01"),
+        ("UMCSENT", "fred_umcsent", "index", "2016-01-01"),
+        ("USEPUINDXM", "fred_epu_index", "index", "2016-01-01"),
     ]
     total_rows = 0
     errors = []

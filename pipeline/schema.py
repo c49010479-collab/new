@@ -143,6 +143,8 @@ SERIES = [
     ("gss_helpful_pct", "IND-01", "GSS People Try to Be Helpful", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS; HELPFUL==1"),
     ("fbi_hate_crime_incidents", "IND-01", "FBI Reported Hate Crime Incidents (Total)", "DOJ / FBI UCR", "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics", "incidents", "annual", "up", "Low-Medium", 450, 0, "Reporting-sensitive; includes population coverage_pct"),
     ("fbi_hate_crime_race_incidents", "IND-01", "FBI Reported Hate Crime Incidents (Race/Ethnicity)", "DOJ / FBI UCR", "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics", "incidents", "annual", "up", "Low-Medium", 450, 0, "Single-bias Race/Ethnicity/Ancestry incidents"),
+    ("fred_umcsent", "IND-01", "University of Michigan Consumer Sentiment (UMCSENT)", "FRED / UMich", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UMCSENT", "index", "monthly", "down", "High", 75, 0, "Higher-frequency monthly public confidence proxy alongside biennial GSS"),
+    ("gallup_american_people_trust_pct", "IND-01", "Gallup Trust in the American People (Q.16)", "Gallup Governance Poll", "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "%", "annual", "down", "Medium-High", 450, 0, "Great deal / fair amount; annual higher-frequency civic trust proxy alongside biennial GSS"),
 
     # IND-02 Political violence & intimidation
     ("event_pol_violence_count", "IND-02", "Political Violence & Intimidation Candidate Events (Raw Count)", "GDELT + DOJ", "http://data.gdeltproject.org/gdeltv2/lastupdate.txt", "events", "event", "up", "Low", 14, 1, "Raw candidate count pending Step 3 LLM rubric scoring"),
@@ -154,12 +156,14 @@ SERIES = [
     # IND-04 Misinformation & information integrity
     ("gss_conpress_pct", "IND-04", "GSS Confidence in the Press ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium", 450, 1, "Survey anchor for #4; weighted by WTSSNRPS"),
     ("gallup_tv_news_conf_pct", "IND-04", "Gallup Confidence in Television News", "Gallup", "https://news.gallup.com/poll/1597/confidence-institutions.aspx", "%", "annual", "down", "Medium", 450, 0, "Great deal / quite a lot"),
+    ("gallup_mass_media_trust_pct", "IND-04", "Gallup Trust in Mass Media (Full/Accurate/Fair)", "Gallup Governance Poll", "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "%", "annual", "down", "Medium-High", 450, 0, "Great deal / fair amount; annual 2010-2026 proxy alongside biennial GSS press confidence"),
     ("event_misinfo_count", "IND-04", "Misinformation / Disinformation Candidate Events", "GDELT + DOJ", "https://www.justice.gov/api/v1/press_releases.json", "events", "event", "up", "Low", 14, 0, "Candidate events pending Step 3 rubric scoring"),
 
     # IND-05 Charity fraud & institutional dishonesty
     ("ic3_charity_complaints", "IND-05", "FBI IC3 Annual Charity Fraud Complaints", "FBI IC3", "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf", "complaints", "annual", "up", "Low-Medium", 450, 1, "Complaint-driven; cross-check against DOJ enforcement"),
     ("ic3_charity_losses_usd", "IND-05", "FBI IC3 Annual Charity Fraud Reported Losses", "FBI IC3", "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf", "USD", "annual", "up", "Low-Medium", 450, 0, "Reported losses in USD"),
     ("doj_charity_releases_total", "IND-05", "DOJ Charity-Related Enforcement Releases (Recent Window)", "DOJ Press API", "https://www.justice.gov/api/v1/press_releases.json?parameters[title]=charity", "releases", "monthly", "up", "Medium", 45, 0, "Monthly count of DOJ press releases with 'charity' in title"),
+    ("irs_exempt_revocations_annual", "IND-05", "IRS Auto-Revocations of Tax-Exempt Status (Annual)", "IRS Exempt Organizations", "https://apps.irs.gov/pub/epostcard/data-download-revocation.zip", "organizations", "annual", "up", "High", 450, 0, "Complete calendar-year counts (2015-2025) from IRS EO Auto-Revocation bulk file; partial current YTD excluded"),
 
     # IND-06 Trust in government & courts
     ("pew_trust_govt_pct", "IND-06", "Pew Public Trust in Federal Government", "Pew Research", "https://www.pewresearch.org/politics/2025/12/04/public-trust-in-government-1958-2025/", "%", "annual", "down", "Medium-High", 450, 1, "Trust government in Washington always / most of the time"),
@@ -167,6 +171,8 @@ SERIES = [
     ("gss_conlegis_pct", "IND-06", "GSS Confidence in Congress ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS"),
     ("gss_confed_pct", "IND-06", "GSS Confidence in Executive Branch ('Great Deal')", "NORC GSS", "https://gss.norc.org/content/dam/gss/get-the-data/documents/stata/GSS_stata.zip", "%", "biennial", "down", "Medium-High", 450, 0, "Weighted by WTSSNRPS"),
     ("gallup_scotus_conf_pct", "IND-06", "Gallup Confidence in U.S. Supreme Court", "Gallup", "https://news.gallup.com/poll/1597/confidence-institutions.aspx", "%", "annual", "down", "Medium-High", 450, 0, "Great deal / quite a lot"),
+    ("fred_epu_index", "IND-06", "US Economic Policy Uncertainty Index (USEPUINDXM)", "FRED / Baker-Bloom-Davis", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=USEPUINDXM", "index", "monthly", "up", "High", 75, 0, "Higher-frequency monthly institutional/policy uncertainty proxy alongside Pew & biennial GSS"),
+    ("gallup_fed_domestic_trust_pct", "IND-06", "Gallup Trust in Federal Govt — Domestic Problems (Q.10B)", "Gallup Governance Poll", "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "%", "annual", "down", "Medium-High", 450, 0, "Great deal / fair amount; annual 2009-2026 proxy alongside Pew & biennial GSS"),
 
     # IND-07 Federal-state cooperation
     ("event_fed_state_count", "IND-07", "Federal-State Conflict Candidate Events", "DOJ + FedReg + GDELT", "https://www.federalregister.gov/api/v1/documents.json", "events", "event", "up", "Low-Medium", 14, 1, "Candidate events pending Step 3 rubric scoring"),

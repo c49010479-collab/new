@@ -1,5 +1,5 @@
 # Step 2 Data Snapshot — 15 Priority Indicators + Supporting Series
-Generated: `2026-12-27T02:02:06Z` · Database: `/workspace/forecast-llm/data/forecast.db` · Observations: `4997` · Events: `105`
+Generated: `2026-12-27T03:33:36Z` · Database: `data/forecast.db` · Observations: `5325` · Events: `105`
 
 | # | Indicator | Tier | Primary Series | Current Value | Date | 1Y Δ | 5Y Δ | Direction | Reliability | Stale |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -7,7 +7,7 @@ Generated: `2026-12-27T02:02:06Z` · Database: `/workspace/forecast-llm/data/for
 | #2 | Political violence and intimidation | T1 | `event_pol_violence_count` | 92.0 events | 2026-12-27 | — | — | insufficient_data | low | fresh |
 | #3 | Violent crime and public safety | T3 | `fbi_violent_crime_rate` | 26.9 per 100k | 2026-08-01 | -8.4% | -11.9% | stable | medium_high | fresh |
 | #4 | Misinformation and information integrity | T2 | `gss_conpress_pct` | 7.7 % | 2024-06-01 | — | -43.4% | deteriorating | medium | stale |
-| #5 | Charity fraud and institutional dishonesty | T3 | `ic3_charity_complaints` | 662.0 complaints | 2025-12-31 | — | — | insufficient_data | low_medium | fresh |
+| #5 | Charity fraud and institutional dishonesty | T3 | `ic3_charity_complaints` | 662.0 complaints | 2025-12-31 | — | +0.5% | stable | low_medium | fresh |
 | #6 | Trust in government and courts | T2 | `pew_trust_govt_pct` | 17.0 % | 2025-09-01 | — | -29.2% | deteriorating | medium_high | stale |
 | #7 | Federal-state cooperation | T1 | `event_fed_state_count` | 31.0 events | 2026-12-27 | — | — | insufficient_data | low_medium | fresh |
 | #8 | Constitutional compliance | T1 | `event_const_compliance_count` | 30.0 events | 2026-12-27 | — | — | insufficient_data | low | fresh |

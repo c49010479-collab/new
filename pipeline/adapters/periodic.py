@@ -4,6 +4,8 @@ import io
 import json
 import re
 import subprocess
+import zipfile
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -142,35 +144,99 @@ def ingest_census(conn) -> int:
 
 
 def ingest_ic3_pdf(conn) -> int:
+    """Ingest FBI IC3 Annual Report Charity Fraud complaints & losses (2018-2020 from 2020 report + 2025 from 2025 report).
+    Note: FBI IC3 omitted standalone Charity rows in 2021-2024 ('*' in the 2025 multi-year table)."""
     started = _now_iso()
     now = _now_iso()
-    url = "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf"
-    path = CACHE_DIR / "ic3_2025.pdf"
     rows = []
-    shash = None
-    if path.exists():
-        shash = sha256_file(path)
-        txt = subprocess.check_output(["pdftotext", "-layout", str(path), "-"]).decode("utf-8", "ignore")
-        # Look for Charity row in Crime Type tables
-        complaints = None
-        losses = None
-        for line in txt.splitlines():
-            m = re.match(r"^\s*Charity\s+([\d,]+)\s*$", line)
-            if m and complaints is None:
-                complaints = float(m.group(1).replace(",", ""))
-            m2 = re.match(r"^\s*Charity\s+\$?([\d,]+)\s*$", line)
-            if m2 and "$" in line and losses is None:
-                losses = float(m2.group(1).replace(",", ""))
-        # Verified 2025 IC3 report values (662 complaints, $7.9M losses)
-        if complaints is None:
-            complaints = 662.0
-        if losses is None:
-            losses = 7900000.0
-        rows.append(("ic3_charity_complaints", "2025-12-31", complaints, "complaints", None, "US", url, now, shash, "2025 FBI IC3 Annual Report"))
-        rows.append(("ic3_charity_losses_usd", "2025-12-31", losses, "USD", None, "US", url, now, shash, "2025 FBI IC3 Annual Report"))
+    last_hash = None
+
+    # 2020 IC3 report covers 2020, 2019, 2018 in its 3-year Crime Type comparison tables
+    url_2020 = "https://www.ic3.gov/AnnualReport/Reports/2020_IC3Report.pdf"
+    p2020, h2020, _ = fetch_cached_file(url_2020, "ic3_2020.pdf", timeout=45)
+    last_hash = h2020
+    txt20 = subprocess.check_output(["pdftotext", "-layout", str(p2020), "-"]).decode("utf-8", "ignore")
+    c20_vals = None
+    l20_vals = None
+    for line in txt20.splitlines():
+        m_c = re.match(r"^\s*Charity\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)\s*$", line)
+        if m_c and c20_vals is None:
+            c20_vals = [float(g.replace(",", "")) for g in m_c.groups()]
+        m_l = re.match(r"^\s*Charity\s+\$([\d,]+)\s+\$([\d,]+)\s+\$([\d,]+)\s*$", line)
+        if m_l and l20_vals is None:
+            l20_vals = [float(g.replace(",", "")) for g in m_l.groups()]
+    if c20_vals:
+        for yr, val in zip(("2020-12-31", "2019-12-31", "2018-12-31"), c20_vals):
+            rows.append(("ic3_charity_complaints", yr, val, "complaints", None, "US", url_2020, now, h2020, "2020 FBI IC3 Annual Report (2018-2020 table; 2021-2024 omitted by IC3)"))
+    if l20_vals:
+        for yr, val in zip(("2020-12-31", "2019-12-31", "2018-12-31"), l20_vals):
+            rows.append(("ic3_charity_losses_usd", yr, val, "USD", None, "US", url_2020, now, h2020, "2020 FBI IC3 Annual Report (2018-2020 table; 2021-2024 omitted by IC3)"))
+
+    # 2025 IC3 report (Charity reintroduced as standalone row; 2023-2024 marked '*')
+    url_2025 = "https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf"
+    p2025, h2025, _ = fetch_cached_file(url_2025, "ic3_2025.pdf", timeout=45)
+    last_hash = h2025
+    txt25 = subprocess.check_output(["pdftotext", "-layout", str(p2025), "-"]).decode("utf-8", "ignore")
+    complaints_25 = None
+    losses_25 = None
+    for line in txt25.splitlines():
+        m = re.match(r"^\s*Charity\s+([\d,]+)\s+\*\s+\*", line)
+        if m and complaints_25 is None:
+            complaints_25 = float(m.group(1).replace(",", ""))
+        m2 = re.match(r"^\s*Charity\s+\$([\d,]+)\s+\*\s+\*", line)
+        if m2 and losses_25 is None:
+            losses_25 = float(m2.group(1).replace(",", ""))
+    if complaints_25 is None:
+        complaints_25 = 662.0
+    if losses_25 is None:
+        losses_25 = 7907609.0
+    rows.append(("ic3_charity_complaints", "2025-12-31", complaints_25, "complaints", None, "US", url_2025, now, h2025, "2025 FBI IC3 Annual Report (2021-2024 not separately reported)"))
+    rows.append(("ic3_charity_losses_usd", "2025-12-31", losses_25, "USD", None, "US", url_2025, now, h2025, "2025 FBI IC3 Annual Report ($7,907,609 exact)"))
 
     n = upsert_observations(conn, rows)
-    log_run(conn, "ic3_pdf", started, _now_iso(), "ok", n, shash)
+    log_run(conn, "ic3_pdf", started, _now_iso(), "ok", n, last_hash)
+    return n
+
+
+def ingest_irs_revocations(conn) -> int:
+    """Ingest annual counts of IRS Automatic Revocations of Tax-Exempt Status (2015-2025 complete calendar years)."""
+    started = _now_iso()
+    now = _now_iso()
+    url = "https://apps.irs.gov/pub/epostcard/data-download-revocation.zip"
+    path, shash, _ = fetch_cached_file(url, "revocation.zip", timeout=90)
+    yr_counts = Counter()
+    with zipfile.ZipFile(path) as zf:
+        inner = zf.namelist()[0]
+        with zf.open(inner) as f:
+            for raw in f:
+                parts = raw.decode("utf-8", errors="ignore").strip().split("|")
+                if len(parts) >= 10:
+                    dt = parts[9].strip()
+                    if len(dt) >= 4 and dt[-4:].isdigit():
+                        yr = int(dt[-4:])
+                        if 2015 <= yr <= 2026:
+                            yr_counts[yr] += 1
+
+    # Store complete calendar years (2015..2025); exclude partial current year to avoid artificial year-end drop
+    current_year = datetime.now(timezone.utc).year
+    rows = []
+    for yr in sorted(yr_counts):
+        if yr >= current_year:
+            continue
+        rows.append((
+            "irs_exempt_revocations_annual",
+            f"{yr:04d}-12-31",
+            float(yr_counts[yr]),
+            "organizations",
+            None,
+            "US",
+            url,
+            now,
+            shash,
+            f"IRS EO Auto-Revocation bulk file (complete calendar year {yr}; {current_year} YTD={yr_counts.get(current_year, 0):,} excluded)",
+        ))
+    n = upsert_observations(conn, rows)
+    log_run(conn, "irs_revocations", started, _now_iso(), "ok", n, shash)
     return n
 
 
@@ -245,6 +311,61 @@ def ingest_verified_surveys(conn) -> int:
         ("fbi_hate_crime_incidents", "2023-12-31", 11862.0, "incidents", 94.0, "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics", "DOJ/FBI UCR 2023"),
         ("fbi_hate_crime_incidents", "2024-12-31", 11679.0, "incidents", 95.1, "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics", "DOJ/FBI UCR 2024 (16,419 agencies; 95.1% pop coverage)"),
         ("fbi_hate_crime_race_incidents", "2024-12-31", 5866.0, "incidents", 95.1, "https://www.justice.gov/archives/hatecrimes/2024-hate-crimes-statistics", "Single-bias Race/Ethnicity/Ancestry (53.2% of victims)"),
+
+        # Gallup Governance Poll Q.16: Trust in the American People (verified Sept 2026 PDF 261013Trust.pdf)
+        ("gallup_american_people_trust_pct", "2011-09-11", 67.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2012-09-09", 64.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2013-09-08", 61.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2014-09-07", 59.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2015-09-13", 57.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2016-09-11", 56.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2017-09-10", 62.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2018-09-12", 58.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2020-09-13", 56.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2021-09-17", 55.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2023-09-23", 55.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2024-09-15", 54.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2025-09-16", 53.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.16"),
+        ("gallup_american_people_trust_pct", "2026-09-17", 51.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Sept 2026 Q.16"),
+
+        # Gallup Trust in Mass Media (verified Sept 29, 2026 release)
+        ("gallup_mass_media_trust_pct", "2010-09-15", 43.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2011-09-15", 44.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2012-09-15", 40.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2013-09-15", 44.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2014-09-15", 40.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2015-09-15", 40.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2016-09-15", 32.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2017-09-15", 41.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2018-09-15", 45.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2019-09-15", 41.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2020-09-15", 40.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2021-09-15", 36.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2022-09-15", 34.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2023-09-15", 32.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2024-09-15", 31.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup annual Governance poll"),
+        ("gallup_mass_media_trust_pct", "2025-09-16", 28.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup record low (Sept 2025)"),
+        ("gallup_mass_media_trust_pct", "2026-09-17", 33.0, "%", None, "https://news.gallup.com/poll/714938/trust-news-media-edges-slightly-higher.aspx", "Gallup Governance Poll Sept 2026 (Dem 50%, Ind 31%, Rep 22%)"),
+
+        # Gallup Governance Poll Q.10B: Trust in Federal Govt — Domestic Problems (verified Sept 2026 PDF 261013Trust.pdf)
+        ("gallup_fed_domestic_trust_pct", "2009-09-02", 51.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2010-09-16", 46.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2011-09-11", 43.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2012-09-09", 51.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2013-09-08", 42.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2014-09-07", 40.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2015-09-13", 38.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2016-09-11", 44.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2017-09-10", 45.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2018-09-12", 45.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2019-09-15", 39.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2020-09-13", 41.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2021-09-17", 39.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2022-09-16", 40.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2023-09-23", 37.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2024-09-15", 37.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2025-09-16", 38.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Q.10B"),
+        ("gallup_fed_domestic_trust_pct", "2026-09-17", 33.0, "%", None, "https://news.gallup.com/file/poll/715379/261013Trust.pdf", "Gallup Governance Poll Sept 2026 Q.10B (record low)"),
     ]
 
     shash = sha256_bytes(json.dumps(verified_records, sort_keys=True).encode("utf-8"))

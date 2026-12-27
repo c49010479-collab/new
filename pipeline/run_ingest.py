@@ -20,6 +20,7 @@ from pipeline.adapters.periodic import (
     ingest_census,
     ingest_gss,
     ingest_ic3_pdf,
+    ingest_irs_revocations,
     ingest_uscourts_pdf,
     ingest_verified_surveys,
 )
@@ -30,6 +31,7 @@ from pipeline.schema import init_db
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--compute-only", action="store_true", help="Skip fetching; recompute metrics & snapshot from SQLite")
+    ap.add_argument("--only", type=str, default="", help="Comma-separated adapter function suffixes to run (e.g. fred,ic3_pdf,irs_revocations,verified_surveys)")
     args = ap.parse_args()
 
     conn = init_db()
@@ -45,10 +47,14 @@ def main():
             ingest_uscourts_pdf,
             ingest_census,
             ingest_ic3_pdf,
+            ingest_irs_revocations,
             ingest_verified_surveys,
             ingest_events,
         ]
+        wanted = {x.strip() for x in args.only.split(",") if x.strip()}
         for fn in adapters:
+            if wanted and fn.__name__.replace("ingest_", "") not in wanted:
+                continue
             n = fn(conn)
             print(f"[OK] {fn.__name__}: {n} rows")
 

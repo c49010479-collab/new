@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "forecast_id": "fc_2026-12-27T02:31:41Z",
-  "snapshot_id": "snap_2026-12-27T02:31:26Z",
-  "generated_at": "2026-12-27T02:31:41Z",
+  "forecast_id": "fc_2026-12-27T03:35:49Z",
+  "snapshot_id": "snap_2026-12-27T03:35:48Z",
+  "generated_at": "2026-12-27T03:35:49Z",
   "generation_mode": "deterministic_fallback",
   "provider_meta": {
     "provider": "none",
@@ -24,7 +24,7 @@
     ]
   },
   "prior_forecast_review": {
-    "prior_forecast_id": "fc_2026-12-27T02:14:41Z",
+    "prior_forecast_id": "fc_2026-12-27T02:31:41Z",
     "summary": "Prior forecast signals resolved deterministically: 0 met, 0 not met, 16 pending.",
     "met_count": 0,
     "not_met_count": 0,
