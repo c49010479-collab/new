@@ -73,4 +73,13 @@ The methodology, source registry, indicator dictionary, event-review rubric, dat
 See [the information-environment methodology](methodology/information_environment.md) and [claim assessment rubric](methodology/claim_assessment_rubric.md). This research extension separates narrative diffusion, source profiles and claim evidence. Virality is not truth; source reputation is not a claim verdict; the ordinal evidence-strength score is not a probability. It remains in shadow/research mode and is excluded from the priority risk composite pending validation.
 
 
-**Verification note:** the branch includes regression tests for event classification, schema migration and the claim-evidence schema. GitHub Actions did not report a run for the latest branch commit at the time this draft was prepared; run the test commands above in the repository environment before merging. The research documents and empty schema tables do not constitute a populated or validated social-media dataset.
+**Verification note:** the branch includes regression tests for event classification, schema migration and the claim-evidence schema. The Social Media view is a research interface only; a populated data bundle and validated collection adapters remain follow-on work. The research documents and empty schema tables do not constitute a populated or validated social-media dataset.
+
+
+## Social Media research tab
+
+The Social Media tab is a separate research surface for public headlines, claim clusters, source profiles, and observed narrative diffusion. It reads an optional reviewed bundle from `dashboard/data/social/latest.json`; when that file is absent, the tab shows an explicit empty state rather than synthetic examples.
+
+The Grok research handoff is in [dashboard/prompts/grok_social_research.md](dashboard/prompts/grok_social_research.md). The machine-readable contract and ingestion safeguards are documented in [methodology/social_research_data_contract.md](methodology/social_research_data_contract.md). Copy the prompt from the Social Media tab and run it in Grok; review the returned batch before placing it in the dashboard data path.
+
+Grok is a research assistant, not an autonomous fact adjudicator. Evidence strength is ordinal, virality is not truth, source profiles are contextual, and high-impact claims require human review. No social-media data has been populated or validated yet. This module is excluded from the systemic-risk composite.
