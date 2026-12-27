@@ -1474,7 +1474,12 @@
       sheet.classList.remove("open"); sheet.classList.add("hidden");
       backdrop.classList.add("hidden"); sheet.hidden = true; backdrop.hidden = true;
       document.body.classList.remove("drawer-open");
-      if (wasOpen && state.drawerReturnFocus?.isConnected) state.drawerReturnFocus.focus();
+      if (wasOpen) {
+        const target = state.drawerReturnFocus?.isConnected
+          ? state.drawerReturnFocus
+          : [...document.querySelectorAll("#watchlist-tbody [data-ind-id], #watchlist-cards [data-ind-id], #brief-priority-list [data-ind-id]")].find((el) => el.dataset.indId === state.selected.id);
+        target?.focus?.();
+      }
       state.drawerReturnFocus = null;
     }
   }
