@@ -194,5 +194,53 @@ class TestScoringSpecV1(unittest.TestCase):
         self.assertEqual(by_id["IND-05"]["measurement_confidence"]["level"], "low")
         self.assertEqual(by_id["IND-13"]["measurement_confidence"]["level"], "medium")
 
+
+    def test_7_backtest_calibration_fixes(self):
+        """3 v2 backtest calibration fixes: SVB Pattern 4, COVID IND-09 persistence, Pattern 9 GDP guard & stale HF cap."""
+        bt_path = Path(__file__).resolve().parent.parent / "data" / "backtest_v1.json"
+        self.assertTrue(bt_path.exists(), "data/backtest_v1.json must exist")
+        bt = json.loads(bt_path.read_text(encoding="utf-8"))
+        by_date = {cp["as_of_date"]: cp for cp in bt["checkpoints"]}
+
+        # Fix 1: SVB / Regional bank stress (2023 Q1 & Q2) triggers Pattern 4 and elevates IND-11
+        cp_svb = by_date["2023-03-31"]
+        self.assertIn(4, cp_svb["patterns_triggered"])
+        ind11_svb = cp_svb["all_priority_indicators"]["IND-11"]
+        self.assertGreaterEqual(ind11_svb["severity"], 65.0)
+        self.assertEqual(ind11_svb["direction"], "deteriorating")
+
+        # Fix 2: 2020 COVID shock elevates IND-09 and keeps it deteriorating through 2020 Q2
+        self.assertGreaterEqual(by_date["2020-04-30"]["all_priority_indicators"]["IND-09"]["severity"], 65.0)
+        self.assertEqual(by_date["2020-06-30"]["all_priority_indicators"]["IND-09"]["direction"], "deteriorating")
+
+        # Fix 3a: Pattern 9 weak-GDP level guard prevents false triggers in strong-GDP quarters
+        self.assertNotIn(9, by_date["2022-09-30"]["patterns_triggered"])
+        self.assertNotIn(9, by_date["2024-12-31"]["patterns_triggered"])
+
+        # Fix 3b: Stale high-frequency carry-forward cap keeps 2021 Q4 Severity below 46
+        self.assertLess(by_date["2021-12-31"]["headline"]["severity"]["value"], 46.0)
+
+        # Calm baseline preserved (2018-2019 zero false triggers)
+        self.assertEqual(by_date["2018-12-31"]["patterns_triggered"], [])
+        self.assertEqual(by_date["2019-12-31"]["patterns_triggered"], [])
+
+    def test_8_timeline_export_schema(self):
+        """2016-2026 dashboard timeline JSON/JS exports match timeline_v1 schema."""
+        root = Path(__file__).resolve().parent.parent
+        tl_path = root / "dashboard" / "data" / "timeline.json"
+        js_path = root / "dashboard" / "data" / "timeline.js"
+        self.assertTrue(tl_path.exists() and js_path.exists())
+        tl = json.loads(tl_path.read_text(encoding="utf-8"))
+        self.assertEqual(tl["schema_version"], "timeline_v1")
+        self.assertTrue(tl["no_lookahead"])
+        self.assertGreaterEqual(tl["range"]["start"], "2016-01-01")
+        self.assertGreaterEqual(tl["range"]["checkpoint_count"], 40)
+        self.assertEqual(tl["range"]["checkpoint_count"], len(tl["checkpoints"]))
+        for cp in tl["checkpoints"]:
+            for k in ("severity", "systemic_risk", "urgency"):
+                self.assertGreaterEqual(float(cp[k]), 0.0)
+                self.assertLessEqual(float(cp[k]), 100.0)
+        self.assertTrue(js_path.read_text(encoding="utf-8").startswith("window.FORECAST_TIMELINE = "))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

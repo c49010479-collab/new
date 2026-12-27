@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "forecast_id": "fc_2026-12-27T02:31:41Z",
-  "snapshot_id": "snap_2026-12-27T02:31:26Z",
-  "generated_at": "2026-12-27T02:31:41Z",
+  "forecast_id": "fc_2026-12-27T03:35:26Z",
+  "snapshot_id": "snap_2026-12-27T03:35:21Z",
+  "generated_at": "2026-12-27T03:35:26Z",
   "generation_mode": "deterministic_fallback",
   "provider_meta": {
     "provider": "none",
@@ -12,7 +12,7 @@
   },
   "disclaimer": "Analytical monitoring output only. Scores reflect structural vulnerability and momentum, not probabilities of collapse.",
   "executive_summary": {
-    "text": "Across 15 priority indicators, 8 are currently deteriorating, with 0 warning patterns triggered and 5 on watch. Highest short-term urgency is Bank deposits and liquidity (IND-11, urgency 25.3). Highest structural severity is Interpersonal and racial trust (IND-01, severity 92.2). 4 event-scored indicators are awaiting an LLM rubric provider and are excluded from automated alarms.",
+    "text": "Across 15 priority indicators, 8 are currently deteriorating, with 0 warning patterns triggered and 5 on watch. Highest short-term urgency is Business failures and bankruptcies (IND-13, urgency 23.0). Highest structural severity is Interpersonal and racial trust (IND-01, severity 92.2). 4 event-scored indicators are awaiting an LLM rubric provider and are excluded from automated alarms.",
     "evidence_citation_ids": [
       "cit_01",
       "cit_02",
@@ -24,7 +24,7 @@
     ]
   },
   "prior_forecast_review": {
-    "prior_forecast_id": "fc_2026-12-27T02:14:41Z",
+    "prior_forecast_id": "fc_2026-12-27T02:31:41Z",
     "summary": "Prior forecast signals resolved deterministically: 0 met, 0 not met, 16 pending.",
     "met_count": 0,
     "not_met_count": 0,
@@ -32,13 +32,6 @@
   },
   "watch_priorities": {
     "realtime_emergency": [
-      {
-        "indicator_id": "IND-11",
-        "name": "Bank deposits and liquidity",
-        "urgency_score": 25.3,
-        "direction": "deteriorating",
-        "reason": "Direction is deteriorating with urgency 25.3/100."
-      },
       {
         "indicator_id": "IND-13",
         "name": "Business failures and bankruptcies",
@@ -52,6 +45,13 @@
         "urgency_score": 22.2,
         "direction": "deteriorating",
         "reason": "Direction is deteriorating with urgency 22.2/100."
+      },
+      {
+        "indicator_id": "IND-10",
+        "name": "Household debt delinquency",
+        "urgency_score": 21.6,
+        "direction": "deteriorating",
+        "reason": "Direction is deteriorating with urgency 21.6/100."
       }
     ],
     "long_term_deterioration": [
@@ -464,9 +464,9 @@
     {
       "citation_id": "cit_06",
       "ref_type": "score",
-      "indicator_id": "IND-11",
+      "indicator_id": "IND-13",
       "score_name": "urgency",
-      "value": 25.3
+      "value": 23.0
     },
     {
       "citation_id": "cit_07",

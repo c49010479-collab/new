@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.1",
-  "snapshot_id": "snap_2026-12-27T02:31:26Z",
-  "generated_at": "2026-12-27T02:31:26Z",
+  "snapshot_id": "snap_2026-12-27T03:35:21Z",
+  "generated_at": "2026-12-27T03:35:21Z",
   "spec_version": "1.0.0",
-  "config_hash": "sha256:73b0b4dbfec608fc",
+  "config_hash": "sha256:516420f717dce0ba",
   "scope": "US",
   "watchlist_mode": "priority_15",
   "disclaimer": "Analytical monitoring output only. Scores reflect structural vulnerability and momentum, not probabilities of collapse.",
@@ -18,7 +18,7 @@
   },
   "summary_scores": {
     "severity": {
-      "value": 65.7,
+      "value": 65.4,
       "top_contributors": [
         {
           "indicator_id": "IND-01",
@@ -38,7 +38,7 @@
       ]
     },
     "systemic_risk": {
-      "value": 39.0,
+      "value": 38.8,
       "top_contributors": [
         {
           "indicator_id": "IND-14",
@@ -58,13 +58,8 @@
       ]
     },
     "urgency": {
-      "value": 16.1,
+      "value": 15.5,
       "top_contributors": [
-        {
-          "indicator_id": "IND-11",
-          "name": "Bank deposits and liquidity",
-          "value": 25.3
-        },
         {
           "indicator_id": "IND-13",
           "name": "Business failures and bankruptcies",
@@ -74,6 +69,11 @@
           "indicator_id": "IND-14",
           "name": "Government debt sustainability",
           "value": 22.2
+        },
+        {
+          "indicator_id": "IND-10",
+          "name": "Household debt delinquency",
+          "value": 21.6
         }
       ]
     }
@@ -93,9 +93,9 @@
     },
     "financial_system": {
       "scored_indicator_count": 4,
-      "severity": 75.6,
-      "systemic_risk": 64.3,
-      "urgency": 23.9
+      "severity": 75.1,
+      "systemic_risk": 64.1,
+      "urgency": 21.5
     },
     "government_and_institutions": {
       "scored_indicator_count": 1,
@@ -105,9 +105,9 @@
     },
     "household_and_business_economy": {
       "scored_indicator_count": 2,
-      "severity": 57.4,
-      "systemic_risk": 34.9,
-      "urgency": 20.3
+      "severity": 56.8,
+      "systemic_risk": 34.3,
+      "urgency": 19.8
     }
   },
   "indicators": [
@@ -193,6 +193,7 @@
           "observation_date": "2024-06-01",
           "previous_value": 26.5,
           "previous_date": "2022-06-01",
+          "period_pct_change": -8.3,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": -28.32,
@@ -269,6 +270,7 @@
           "observation_date": "2024-12-31",
           "previous_value": 11862.0,
           "previous_date": "2023-12-31",
+          "period_pct_change": -1.54,
           "delta_1y_abs": -183.0,
           "delta_1y_pct": -1.54,
           "delta_5y_pct": null,
@@ -317,6 +319,7 @@
           "observation_date": "2024-12-31",
           "previous_value": null,
           "previous_date": null,
+          "period_pct_change": null,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": null,
@@ -361,6 +364,7 @@
           "observation_date": "2024-06-01",
           "previous_value": 45.4,
           "previous_date": "2022-06-01",
+          "period_pct_change": -8.37,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": -20.0,
@@ -437,6 +441,7 @@
           "observation_date": "2024-06-01",
           "previous_value": 42.9,
           "previous_date": "2022-06-01",
+          "period_pct_change": -12.35,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": -21.5,
@@ -555,6 +560,7 @@
           "observation_date": "2026-12-27",
           "previous_value": null,
           "previous_date": null,
+          "period_pct_change": null,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": null,
@@ -671,6 +677,7 @@
           "observation_date": "2026-08-01",
           "previous_value": 27.8,
           "previous_date": "2026-07-01",
+          "period_pct_change": -3.24,
           "delta_1y_abs": -2.47,
           "delta_1y_pct": -8.41,
           "delta_5y_pct": -11.92,
@@ -951,6 +958,7 @@
           "observation_date": "2026-12-01",
           "previous_value": 17.65,
           "previous_date": "2026-11-01",
+          "period_pct_change": -73.99,
           "delta_1y_abs": -22.03,
           "delta_1y_pct": -82.76,
           "delta_5y_pct": -84.23,
@@ -1273,6 +1281,7 @@
           "observation_date": "2024-06-01",
           "previous_value": 7.0,
           "previous_date": "2022-06-01",
+          "period_pct_change": 10.0,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": -43.38,
@@ -1353,6 +1362,7 @@
           "observation_date": "2026-12-27",
           "previous_value": null,
           "previous_date": null,
+          "period_pct_change": null,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": null,
@@ -1397,6 +1407,7 @@
           "observation_date": "2025-06-01",
           "previous_value": 12.0,
           "previous_date": "2024-06-01",
+          "period_pct_change": -8.33,
           "delta_1y_abs": -1.0,
           "delta_1y_pct": -8.33,
           "delta_5y_pct": -31.25,
@@ -1529,6 +1540,7 @@
           "observation_date": "2025-12-31",
           "previous_value": null,
           "previous_date": null,
+          "period_pct_change": null,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": null,
@@ -1573,6 +1585,7 @@
           "observation_date": "2026-12-01",
           "previous_value": 2.0,
           "previous_date": "2026-10-01",
+          "period_pct_change": 0.0,
           "delta_1y_abs": 1.0,
           "delta_1y_pct": 100.0,
           "delta_5y_pct": null,
@@ -1701,6 +1714,7 @@
           "observation_date": "2025-12-31",
           "previous_value": null,
           "previous_date": null,
+          "period_pct_change": null,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": null,
@@ -1817,6 +1831,7 @@
           "observation_date": "2025-09-01",
           "previous_value": 22.0,
           "previous_date": "2024-04-01",
+          "period_pct_change": -22.73,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": -29.17,
@@ -1877,6 +1892,7 @@
           "observation_date": "2026-06-01",
           "previous_value": 27.0,
           "previous_date": "2025-06-01",
+          "period_pct_change": 0.0,
           "delta_1y_abs": 0.0,
           "delta_1y_pct": 0.0,
           "delta_5y_pct": -25.0,
@@ -1941,6 +1957,7 @@
           "observation_date": "2024-06-01",
           "previous_value": 10.1,
           "previous_date": "2022-06-01",
+          "period_pct_change": 19.8,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": -9.7,
@@ -2021,6 +2038,7 @@
           "observation_date": "2024-06-01",
           "previous_value": 17.5,
           "previous_date": "2022-06-01",
+          "period_pct_change": 5.14,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": -44.58,
@@ -2101,6 +2119,7 @@
           "observation_date": "2024-06-01",
           "previous_value": 5.7,
           "previous_date": "2022-06-01",
+          "period_pct_change": -1.75,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": -8.2,
@@ -2223,6 +2242,7 @@
           "observation_date": "2026-12-27",
           "previous_value": null,
           "previous_date": null,
+          "period_pct_change": null,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": null,
@@ -2309,6 +2329,7 @@
           "observation_date": "2026-12-27",
           "previous_value": null,
           "previous_date": null,
+          "period_pct_change": null,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": null,
@@ -2382,34 +2403,40 @@
       "raw_candidate_count": 0,
       "scores": {
         "severity": {
-          "value": 23.2,
+          "value": 20.2,
           "inputs": {
-            "level_stress": 0.2322,
+            "level_stress": 0.202,
             "level_percentile": 0.4492,
             "normalization_mode": "blended_weighted_with_stress_floor",
             "w_sev": 1.0,
             "blend_components": [
               {
                 "series_id": "bls_unemployment_rate",
-                "weight": 0.4,
+                "weight": 0.3,
                 "level_stress": 0.2695,
                 "direction": "improving"
               },
               {
-                "series_id": "bls_u6_underemployment",
+                "series_id": "fred_initial_claims",
                 "weight": 0.2,
+                "level_stress": 0.0016,
+                "direction": "stable"
+              },
+              {
+                "series_id": "bls_u6_underemployment",
+                "weight": 0.15,
                 "level_stress": 0.2415,
                 "direction": "improving"
               },
               {
                 "series_id": "bls_real_hourly_earnings",
-                "weight": 0.2,
+                "weight": 0.175,
                 "level_stress": 0.1399,
                 "direction": "improving"
               },
               {
                 "series_id": "fred_median_weekly_real_earnings",
-                "weight": 0.2,
+                "weight": 0.175,
                 "level_stress": 0.1786,
                 "direction": "deteriorating"
               }
@@ -2417,21 +2444,21 @@
           }
         },
         "systemic_risk": {
-          "value": 23.2,
+          "value": 20.2,
           "inputs": {
-            "own_stress": 0.2322,
+            "own_stress": 0.202,
             "co_movement": 1.0,
             "w_sys": 1.0
           }
         },
         "urgency": {
-          "value": 9.3,
+          "value": 7.0,
           "inputs": {
-            "active_pressure": 0.0935,
-            "speed": 0.1187,
-            "accel_mag": 0.0939,
+            "active_pressure": 0.0703,
+            "speed": 0.0893,
+            "accel_mag": 0.0707,
             "stale_urgency_decay": 1.0,
-            "healthy_level_urgency_mult": 0.4696,
+            "healthy_level_urgency_mult": 0.404,
             "w_urg": 1.0,
             "event_urgency_boost": 0.0
           }
@@ -2451,6 +2478,7 @@
           "observation_date": "2026-11-01",
           "previous_value": 4.1,
           "previous_date": "2026-10-01",
+          "period_pct_change": -2.44,
           "delta_1y_abs": -0.5,
           "delta_1y_pct": -11.11,
           "delta_5y_pct": -2.44,
@@ -2731,6 +2759,7 @@
           "observation_date": "2026-11-01",
           "previous_value": 38.02,
           "previous_date": "2026-10-01",
+          "period_pct_change": 0.21,
           "delta_1y_abs": 1.1,
           "delta_1y_pct": 2.97,
           "delta_5y_pct": 22.0,
@@ -3011,6 +3040,7 @@
           "observation_date": "2026-11-01",
           "previous_value": 11.27,
           "previous_date": "2026-10-01",
+          "period_pct_change": 0.27,
           "delta_1y_abs": -0.08,
           "delta_1y_pct": -0.7,
           "delta_5y_pct": 0.89,
@@ -3291,6 +3321,7 @@
           "observation_date": "2026-11-01",
           "previous_value": 7.9,
           "previous_date": "2026-10-01",
+          "period_pct_change": -5.06,
           "delta_1y_abs": -1.2,
           "delta_1y_pct": -13.79,
           "delta_5y_pct": -2.6,
@@ -3571,6 +3602,7 @@
           "observation_date": "2026-12-19",
           "previous_value": 181000.0,
           "previous_date": "2026-12-12",
+          "period_pct_change": 0.0,
           "delta_1y_abs": -34000.0,
           "delta_1y_pct": -15.81,
           "delta_5y_pct": -15.81,
@@ -3851,6 +3883,7 @@
           "observation_date": "2026-07-01",
           "previous_value": 378.0,
           "previous_date": "2026-04-01",
+          "period_pct_change": -2.12,
           "delta_1y_abs": -6.0,
           "delta_1y_pct": -1.6,
           "delta_5y_pct": 0.82,
@@ -4131,6 +4164,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 3.31,
           "previous_date": "2026-06-30",
+          "period_pct_change": -1.51,
           "delta_1y_abs": 0.28,
           "delta_1y_pct": 9.4,
           "delta_5y_pct": 68.04,
@@ -4343,6 +4377,7 @@
           "observation_date": "2026-07-01",
           "previous_value": 2.85,
           "previous_date": "2026-04-01",
+          "period_pct_change": -0.7,
           "delta_1y_abs": -0.15,
           "delta_1y_pct": -5.03,
           "delta_5y_pct": 84.97,
@@ -4555,6 +4590,7 @@
           "observation_date": "2026-07-01",
           "previous_value": 10.9719,
           "previous_date": "2026-04-01",
+          "period_pct_change": 0.87,
           "delta_1y_abs": -0.1042,
           "delta_1y_pct": -0.93,
           "delta_5y_pct": 10.69,
@@ -4767,6 +4803,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 5.49,
           "previous_date": "2026-06-30",
+          "period_pct_change": 3.1,
           "delta_1y_abs": 0.64,
           "delta_1y_pct": 12.75,
           "delta_5y_pct": 39.75,
@@ -4979,6 +5016,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 12.92,
           "previous_date": "2026-06-30",
+          "period_pct_change": -0.15,
           "delta_1y_abs": 0.49,
           "delta_1y_pct": 3.95,
           "delta_5y_pct": 47.09,
@@ -5191,6 +5229,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 0.99,
           "previous_date": "2026-06-30",
+          "period_pct_change": 14.14,
           "delta_1y_abs": 0.3,
           "delta_1y_pct": 36.14,
           "delta_5y_pct": 145.65,
@@ -5403,6 +5442,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 10.6,
           "previous_date": "2026-06-30",
+          "period_pct_change": 3.02,
           "delta_1y_abs": 1.56,
           "delta_1y_pct": 16.67,
           "delta_5y_pct": 104.88,
@@ -5644,34 +5684,40 @@
       "raw_candidate_count": 0,
       "scores": {
         "severity": {
-          "value": 55.4,
+          "value": 50.1,
           "inputs": {
-            "level_stress": 0.5535,
+            "level_stress": 0.5008,
             "level_percentile": 0.0116,
             "normalization_mode": "blended_weighted_with_stress_floor",
             "w_sev": 1.0,
             "blend_components": [
               {
                 "series_id": "fdic_total_deposits_tril",
-                "weight": 0.25,
+                "weight": 0.2,
                 "level_stress": 0.007,
                 "direction": "improving"
               },
               {
+                "series_id": "fred_weekly_bank_deposits",
+                "weight": 0.2,
+                "level_stress": 0.0005,
+                "direction": "improving"
+              },
+              {
                 "series_id": "fdic_uninsured_dep_share",
-                "weight": 0.35,
+                "weight": 0.3,
                 "level_stress": 0.6256,
                 "direction": "deteriorating"
               },
               {
                 "series_id": "fdic_failures_trailing_4q",
-                "weight": 0.3,
+                "weight": 0.25,
                 "level_stress": 0.72,
                 "direction": "deteriorating"
               },
               {
                 "series_id": "fdic_core_dep_share",
-                "weight": 0.1,
+                "weight": 0.05,
                 "level_stress": 0.2721,
                 "direction": "stable"
               }
@@ -5679,18 +5725,18 @@
           }
         },
         "systemic_risk": {
-          "value": 24.9,
+          "value": 22.5,
           "inputs": {
-            "own_stress": 0.5535,
+            "own_stress": 0.5008,
             "co_movement": 0.0,
             "w_sys": 1.0
           }
         },
         "urgency": {
-          "value": 25.3,
+          "value": 20.0,
           "inputs": {
-            "active_pressure": 0.2534,
-            "speed": 0.4316,
+            "active_pressure": 0.2005,
+            "speed": 0.3641,
             "accel_mag": 0.0,
             "stale_urgency_decay": 1.0,
             "healthy_level_urgency_mult": 1.0,
@@ -5713,13 +5759,14 @@
           "observation_date": "2026-09-30",
           "previous_value": 20.8765,
           "previous_date": "2026-06-30",
+          "period_pct_change": 0.88,
           "delta_1y_abs": 1.1755,
           "delta_1y_pct": 5.91,
           "delta_5y_pct": 9.31,
           "historical_avg": 17.0493,
           "history_span_years": 10.5,
           "history_obs_count": 43,
-          "normalization_mode": "historical_percentile",
+          "normalization_mode": "outflow_rate",
           "level_percentile": 0.0116,
           "level_stress": 0.007,
           "direction": "improving",
@@ -5925,6 +5972,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 80.89,
           "previous_date": "2026-06-30",
+          "period_pct_change": 0.14,
           "delta_1y_abs": -0.01,
           "delta_1y_pct": -0.01,
           "delta_5y_pct": -6.08,
@@ -6137,6 +6185,7 @@
           "observation_date": "2026-12-31",
           "previous_value": 6.0,
           "previous_date": "2026-09-30",
+          "period_pct_change": 16.67,
           "delta_1y_abs": 5.0,
           "delta_1y_pct": 250.0,
           "delta_5y_pct": null,
@@ -6337,6 +6386,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 41.65,
           "previous_date": "2026-06-30",
+          "period_pct_change": 0.96,
           "delta_1y_abs": 2.19,
           "delta_1y_pct": 5.49,
           "delta_5y_pct": -3.8,
@@ -6549,6 +6599,7 @@
           "observation_date": "2026-12-16",
           "previous_value": 2992295.0,
           "previous_date": "2026-12-09",
+          "period_pct_change": 0.11,
           "delta_1y_abs": 36669.0,
           "delta_1y_pct": 1.24,
           "delta_5y_pct": -29.54,
@@ -6829,13 +6880,14 @@
           "observation_date": "2026-12-09",
           "previous_value": 19930.0602,
           "previous_date": "2026-12-02",
+          "period_pct_change": 0.35,
           "delta_1y_abs": 1435.5729,
           "delta_1y_pct": 7.73,
           "delta_5y_pct": 11.85,
           "historical_avg": 15501.659,
           "history_span_years": 10.92,
           "history_obs_count": 571,
-          "normalization_mode": "historical_percentile",
+          "normalization_mode": "outflow_rate",
           "level_percentile": 0.0009,
           "level_stress": 0.0005,
           "direction": "improving",
@@ -7195,6 +7247,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 8.718,
           "previous_date": "2026-06-30",
+          "period_pct_change": -1.11,
           "delta_1y_abs": -0.459,
           "delta_1y_pct": -5.06,
           "delta_5y_pct": 0.61,
@@ -7407,6 +7460,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 9.861,
           "previous_date": "2026-06-30",
+          "period_pct_change": -2.95,
           "delta_1y_abs": -0.637,
           "delta_1y_pct": -6.24,
           "delta_5y_pct": -4.49,
@@ -7691,6 +7745,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 24039.0,
           "previous_date": "2025-09-30",
+          "period_pct_change": 12.54,
           "delta_1y_abs": 3015.0,
           "delta_1y_pct": 12.54,
           "delta_5y_pct": 67.62,
@@ -7743,6 +7798,7 @@
           "observation_date": "2023-12-31",
           "previous_value": 9.512,
           "previous_date": "2022-12-31",
+          "period_pct_change": -1.22,
           "delta_1y_abs": -0.116,
           "delta_1y_pct": -1.22,
           "delta_5y_pct": 5.55,
@@ -7839,6 +7895,7 @@
           "observation_date": "2026-07-01",
           "previous_value": 1.28,
           "previous_date": "2026-04-01",
+          "period_pct_change": -0.78,
           "delta_1y_abs": -0.06,
           "delta_1y_pct": -4.51,
           "delta_5y_pct": 23.3,
@@ -8123,6 +8180,7 @@
           "observation_date": "2026-09-30",
           "previous_value": 18.54,
           "previous_date": "2025-09-30",
+          "period_pct_change": 4.96,
           "delta_1y_abs": 0.92,
           "delta_1y_pct": 4.96,
           "delta_5y_pct": 123.42,
@@ -8199,6 +8257,7 @@
           "observation_date": "2026-07-01",
           "previous_value": 121.1877,
           "previous_date": "2026-04-01",
+          "period_pct_change": 0.24,
           "delta_1y_abs": 0.7745,
           "delta_1y_pct": 0.64,
           "delta_5y_pct": 2.55,
@@ -8411,6 +8470,7 @@
           "observation_date": "2025-01-01",
           "previous_value": -6.2381,
           "previous_date": "2024-01-01",
+          "period_pct_change": 7.78,
           "delta_1y_abs": 0.4854,
           "delta_1y_pct": 7.78,
           "delta_5y_pct": 60.74,
@@ -8491,6 +8551,7 @@
           "observation_date": "2026-12-24",
           "previous_value": 5.03,
           "previous_date": "2026-12-23",
+          "period_pct_change": 0.2,
           "delta_1y_abs": 0.9,
           "delta_1y_pct": 21.74,
           "delta_5y_pct": 236.0,
@@ -8771,6 +8832,7 @@
           "observation_date": "2026-12-24",
           "previous_value": 4.86,
           "previous_date": "2026-12-23",
+          "period_pct_change": -0.21,
           "delta_1y_abs": 1.39,
           "delta_1y_pct": 40.17,
           "delta_5y_pct": 583.1,
@@ -9051,6 +9113,7 @@
           "observation_date": "2026-11-30",
           "previous_value": 3.58,
           "previous_date": "2026-10-31",
+          "period_pct_change": 1.31,
           "delta_1y_abs": 0.279,
           "delta_1y_pct": 8.33,
           "delta_5y_pct": 129.99,
@@ -9331,6 +9394,7 @@
           "observation_date": "2026-12-23",
           "previous_value": 40.8651,
           "previous_date": "2026-12-22",
+          "period_pct_change": -0.08,
           "delta_1y_abs": 2.3199,
           "delta_1y_pct": 6.02,
           "delta_5y_pct": 37.87,
@@ -9683,6 +9747,7 @@
           "observation_date": "2025-09-01",
           "previous_value": 28.3,
           "previous_date": "2023-09-01",
+          "period_pct_change": 15.19,
           "delta_1y_abs": null,
           "delta_1y_pct": null,
           "delta_5y_pct": 40.52,
@@ -9743,6 +9808,7 @@
           "observation_date": "2025-12-31",
           "previous_value": 592.5,
           "previous_date": "2024-12-31",
+          "period_pct_change": 4.17,
           "delta_1y_abs": 24.7,
           "delta_1y_pct": 4.17,
           "delta_5y_pct": null,
@@ -9867,6 +9933,7 @@
           "observation_date": "2026-06-01",
           "previous_value": 45.0,
           "previous_date": "2025-06-01",
+          "period_pct_change": 0.0,
           "delta_1y_abs": 0.0,
           "delta_1y_pct": 0.0,
           "delta_5y_pct": -11.76,
@@ -10003,6 +10070,7 @@
           "observation_date": "2026-12-23",
           "previous_value": 3.58,
           "previous_date": "2026-12-22",
+          "period_pct_change": -0.84,
           "delta_1y_abs": 0.72,
           "delta_1y_pct": 25.44,
           "delta_5y_pct": null,
@@ -10355,6 +10423,7 @@
           "observation_date": "2026-01-31",
           "previous_value": 745652.0,
           "previous_date": "2025-01-31",
+          "period_pct_change": -6.33,
           "delta_1y_abs": -47227.0,
           "delta_1y_pct": -6.33,
           "delta_5y_pct": null,
@@ -10483,6 +10552,7 @@
           "observation_date": "2026-07-01",
           "previous_value": 47.0,
           "previous_date": "2025-07-01",
+          "period_pct_change": 4.26,
           "delta_1y_abs": 2.0,
           "delta_1y_pct": 4.26,
           "delta_5y_pct": -2.0,
@@ -10639,6 +10709,7 @@
           "observation_date": "2026-07-01",
           "previous_value": 2.2,
           "previous_date": "2026-04-01",
+          "period_pct_change": 95.45,
           "delta_1y_abs": 0.4,
           "delta_1y_pct": 10.26,
           "delta_5y_pct": 34.37,
@@ -10851,6 +10922,7 @@
           "observation_date": "2026-11-01",
           "previous_value": 3.74,
           "previous_date": "2026-09-01",
+          "period_pct_change": -1.6,
           "delta_1y_abs": 0.94,
           "delta_1y_pct": 34.31,
           "delta_5y_pct": -45.96,
