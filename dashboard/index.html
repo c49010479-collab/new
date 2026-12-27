@@ -152,20 +152,45 @@
                   <option value="low">Low Reliability</option>
                   <option value="awaiting">Awaiting Rubric</option>
                 </select>
+                <div class="filter-sort-wrap">
+                  <select id="filter-sort" aria-label="Sort indicators">
+                    <option value="watchlist">Sort: Watchlist #</option>
+                    <option value="severity">Sort: Severity</option>
+                    <option value="systemic_risk">Sort: Systemic Risk</option>
+                    <option value="urgency">Sort: Urgency</option>
+                    <option value="measure_confidence">Sort: Measure Confidence</option>
+                    <option value="status">Sort: Status</option>
+                    <option value="delta_1y">Sort: 1Y Change</option>
+                    <option value="name">Sort: Name (A–Z)</option>
+                  </select>
+                  <button type="button" id="filter-sort-dir" title="Ascending" aria-label="Ascending">↑</button>
+                </div>
               </div>
 
               <div class="table-wrap watchlist-table-wrap">
                 <table class="watchlist-table">
                   <thead>
                     <tr>
-                      <th>#</th>
-                      <th>Indicator</th>
+                      <th class="sortable" data-sort="watchlist" aria-sort="ascending">
+                        <button type="button" class="th-sort-btn" data-sort="watchlist"># <span class="sort-ind" aria-hidden="true">▲</span></button>
+                      </th>
+                      <th class="sortable" data-sort="name" aria-sort="none">
+                        <button type="button" class="th-sort-btn" data-sort="name">Indicator <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
                       <th class="num">Current</th>
                       <th>Trend</th>
-                      <th class="num">1Y / 5Y</th>
-                      <th>Status</th>
-                      <th>Measure Confidence</th>
-                      <th>Sev · Sys · Urg</th>
+                      <th class="num sortable" data-sort="delta_1y" aria-sort="none">
+                        <button type="button" class="th-sort-btn" data-sort="delta_1y">1Y / 5Y <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
+                      <th class="sortable" data-sort="status" aria-sort="none">
+                        <button type="button" class="th-sort-btn" data-sort="status">Status <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
+                      <th class="sortable" data-sort="measure_confidence" aria-sort="none">
+                        <button type="button" class="th-sort-btn" data-sort="measure_confidence">Measure Confidence <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
+                      <th class="sortable" data-sort="scores" aria-sort="none">
+                        <button type="button" class="th-sort-btn" data-sort="scores" title="Sort by Severity, Systemic Risk, or Urgency">Sev · Sys · Urg <span class="sort-ind" aria-hidden="true"></span></button>
+                      </th>
                     </tr>
                   </thead>
                   <tbody id="watchlist-tbody"></tbody>

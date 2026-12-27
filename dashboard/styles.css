@@ -524,20 +524,61 @@ body.drawer-open {
 /* Filter Bar & Watchlist Table */
 .filter-bar {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
   margin-bottom: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .filter-bar input,
 .filter-bar select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 7px 9px;
   border: 1px solid var(--border-strong);
   border-radius: 7px;
   font-size: 12.5px;
   background: var(--surface);
   color: var(--ink);
+}
+
+.filter-bar #filter-search {
+  grid-column: 1 / -1;
+}
+
+.filter-sort-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.filter-sort-wrap select {
+  flex: 1 1 auto;
+}
+
+#filter-sort-dir {
+  flex: 0 0 44px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#filter-sort-dir:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .table-wrap {
@@ -569,6 +610,48 @@ body.drawer-open {
 .watchlist-table td.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.watchlist-table th.sortable {
+  padding: 0;
+}
+
+.th-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.watchlist-table th.num .th-sort-btn {
+  justify-content: flex-end;
+}
+
+.th-sort-btn:hover,
+.watchlist-table th.sortable[aria-sort="ascending"] .th-sort-btn,
+.watchlist-table th.sortable[aria-sort="descending"] .th-sort-btn {
+  color: var(--ink);
+}
+
+.sort-ind {
+  display: inline-block;
+  min-width: 0.7em;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--accent);
 }
 
 .watchlist-table tbody tr {
@@ -1019,6 +1102,12 @@ body.drawer-open {
 .desktop-inspector { display: none; }
 
 /* Responsive Breakpoints */
+@media (max-width: 679px) {
+  .filter-bar #filter-quality {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 767px) {
   .watchlist-table-wrap { display: none; }
   .watchlist-cards { display: flex; }
@@ -1040,7 +1129,13 @@ body.drawer-open {
     grid-template-columns: 1fr 1fr;
   }
   .filter-bar {
-    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .filter-bar #filter-search {
+    grid-column: auto;
+  }
+  .filter-sort-wrap {
+    grid-column: 1 / -1;
   }
   .what-changed-grid,
   .timeline-score-row {
