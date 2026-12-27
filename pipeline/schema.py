@@ -132,7 +132,7 @@ CREATE TABLE IF NOT EXISTS claim_assessments (
     corroboration INTEGER CHECK(corroboration IS NULL OR corroboration BETWEEN 0 AND 100),
     context_integrity INTEGER CHECK(context_integrity IS NULL OR context_integrity BETWEEN 0 AND 100),
     counterevidence INTEGER CHECK(counterevidence IS NULL OR counterevidence BETWEEN 0 AND 100),
-    uncertainty INTEGER CHECK(uncertainty IS NULL OR uncertainty BETWEEN 0 AND 100)
+    uncertainty INTEGER CHECK(uncertainty IS NULL OR uncertainty BETWEEN 0 AND 100),
     reviewer_type TEXT NOT NULL,              -- human | automated_triage | adjudicated
     reviewer_id TEXT,
     rationale TEXT NOT NULL,
