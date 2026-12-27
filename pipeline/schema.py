@@ -78,11 +78,11 @@ CREATE TABLE IF NOT EXISTS claim_sources (
     account_or_publisher TEXT NOT NULL,
     canonical_url TEXT,
     source_type TEXT NOT NULL,              -- newsroom | journalist | agency | expert | witness | account | aggregator
-    identity_transparency REAL,             -- 0..1; evidence-based and nullable
-    correction_transparency REAL,            -- 0..1
-    sourcing_transparency REAL,              -- 0..1
-    expertise_fit REAL,                      -- 0..1 for this subject area only
-    track_record_score REAL,                 -- 0..1 only after audited historical sample
+    identity_transparency REAL CHECK(identity_transparency IS NULL OR identity_transparency BETWEEN 0 AND 1), -- evidence-based and nullable
+    correction_transparency REAL CHECK(correction_transparency IS NULL OR correction_transparency BETWEEN 0 AND 1)
+    sourcing_transparency REAL CHECK(sourcing_transparency IS NULL OR sourcing_transparency BETWEEN 0 AND 1)
+    expertise_fit REAL CHECK(expertise_fit IS NULL OR expertise_fit BETWEEN 0 AND 1), -- topic-specific
+    track_record_score REAL CHECK(track_record_score IS NULL OR track_record_score BETWEEN 0 AND 1), -- audited sample only
     sample_size INTEGER,
     last_reviewed_at TEXT,
     profile_notes TEXT,
@@ -127,12 +127,12 @@ CREATE TABLE IF NOT EXISTS claim_assessments (
     claim_id TEXT NOT NULL REFERENCES claims(claim_id),
     assessed_at TEXT NOT NULL,
     rubric_version TEXT NOT NULL,
-    evidence_strength INTEGER NOT NULL,      -- 0..100 ordinal rubric; NOT probability
-    source_quality INTEGER,                   -- 0..100 context-specific profile aggregate
-    corroboration INTEGER,                    -- 0..100 independent evidence support
-    context_integrity INTEGER,                -- 0..100 completeness/context assessment
-    counterevidence INTEGER,                  -- 0..100 strength of credible contrary evidence
-    uncertainty INTEGER,                      -- 0..100 unresolved material uncertainty
+    evidence_strength INTEGER NOT NULL CHECK(evidence_strength BETWEEN 0 AND 100), -- ordinal; NOT probability
+    source_quality INTEGER CHECK(source_quality IS NULL OR source_quality BETWEEN 0 AND 100), -- context-specific
+    corroboration INTEGER CHECK(corroboration IS NULL OR corroboration BETWEEN 0 AND 100)
+    context_integrity INTEGER CHECK(context_integrity IS NULL OR context_integrity BETWEEN 0 AND 100)
+    counterevidence INTEGER CHECK(counterevidence IS NULL OR counterevidence BETWEEN 0 AND 100)
+    uncertainty INTEGER CHECK(uncertainty IS NULL OR uncertainty BETWEEN 0 AND 100)
     reviewer_type TEXT NOT NULL,              -- human | automated_triage | adjudicated
     reviewer_id TEXT,
     rationale TEXT NOT NULL,
