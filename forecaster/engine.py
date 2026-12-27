@@ -13,7 +13,7 @@ from .config import LLMConfig
 from .fallback import DISCLAIMER, generate_deterministic_forecast
 from .prompts import FORECAST_OUTPUT_SCHEMA, FORECAST_SYSTEM_PROMPT, build_repair_payload
 from .providers import ProviderError, build_provider
-from .resolver import resolve_prior_forecast
+from .resolver import build_forecast_track_record
 from .rubrics import ensure_layer3_tables, seed_rubric_versions
 from .validator import validate_forecast
 
@@ -75,21 +75,28 @@ def normalize_snapshot(raw: Dict[str, Any]) -> Dict[str, Any]:
     return snap
 
 
-def load_latest_prior_forecast(db_path: str | Path) -> Optional[Dict[str, Any]]:
+def load_prior_forecasts(db_path: str | Path, limit: int = 10) -> list[Dict[str, Any]]:
     path = Path(db_path)
     if not path.exists():
-        return None
+        return []
     with sqlite3.connect(str(path)) as conn:
         ensure_layer3_tables(conn)
-        row = conn.execute(
-            "SELECT output_json FROM forecast_runs WHERE validation_passed = 1 ORDER BY generated_at DESC LIMIT 1"
-        ).fetchone()
-        if not row:
-            return None
-        try:
-            return json.loads(row[0])
-        except json.JSONDecodeError:
-            return None
+        rows = conn.execute(
+            "SELECT output_json FROM forecast_runs WHERE validation_passed = 1 ORDER BY generated_at DESC LIMIT ?",
+            (max(1, int(limit)),),
+        ).fetchall()
+        results: list[Dict[str, Any]] = []
+        for (raw_json,) in rows:
+            try:
+                results.append(json.loads(raw_json))
+            except json.JSONDecodeError:
+                continue
+        return results
+
+
+def load_latest_prior_forecast(db_path: str | Path) -> Optional[Dict[str, Any]]:
+    priors = load_prior_forecasts(db_path, limit=1)
+    return priors[0] if priors else None
 
 
 def save_forecast_run(db_path: str | Path, forecast: Dict[str, Any]) -> None:
@@ -164,21 +171,25 @@ def run_forecast(
     raw_snap = json.loads(Path(snapshot_path).read_text(encoding="utf-8"))
     snapshot = normalize_snapshot(raw_snap)
 
-    prior_forecast = None
+    prior_forecasts: list[Dict[str, Any]] = []
     if db_path and Path(db_path).exists():
         seed_rubric_versions(db_path)
-        prior_forecast = load_latest_prior_forecast(db_path)
+        prior_forecasts = load_prior_forecasts(db_path, limit=10)
 
-    prior_resolution = resolve_prior_forecast(prior_forecast, snapshot)
+    track_record = build_forecast_track_record(prior_forecasts, snapshot)
+    prior_resolution = track_record["latest_resolution"]
+    prompt_snapshot = dict(snapshot)
     if prior_resolution:
-        snapshot["prior_forecast_resolution"] = prior_resolution
+        prompt_snapshot["prior_forecast_resolution"] = prior_resolution
 
     forecast: Dict[str, Any]
     if cfg.provider == "none":
-        forecast = generate_deterministic_forecast(snapshot, cfg.to_provider_meta(), prior_resolution)
+        forecast = generate_deterministic_forecast(
+            snapshot, cfg.to_provider_meta(), prior_resolution, track_record=track_record
+        )
     else:
         provider = build_provider(cfg)
-        llm_payload = _compact_snapshot_for_llm(snapshot)
+        llm_payload = _compact_snapshot_for_llm(prompt_snapshot)
         try:
             candidate = provider.generate_json(FORECAST_SYSTEM_PROMPT, llm_payload, FORECAST_OUTPUT_SCHEMA)
             candidate.setdefault("generation_mode", "llm")
@@ -198,11 +209,14 @@ def run_forecast(
                 forecast = candidate
             else:
                 # Safe fallback if retry still fails validation
-                forecast = generate_deterministic_forecast(snapshot, cfg.to_provider_meta(), prior_resolution)
+                forecast = generate_deterministic_forecast(snapshot, cfg.to_provider_meta(), prior_resolution, track_record=track_record)
                 forecast["fallback_reason"] = f"LLM output failed validation after retry: {val['rejected_claims'][:3]}"
         except ProviderError as exc:
-            forecast = generate_deterministic_forecast(snapshot, cfg.to_provider_meta(), prior_resolution)
+            forecast = generate_deterministic_forecast(snapshot, cfg.to_provider_meta(), prior_resolution, track_record=track_record)
             forecast["fallback_reason"] = f"Provider error ({cfg.provider}): {exc}"
+
+    # Always attach deterministic prior_forecast_resolution history (immune to LLM edits)
+    forecast["prior_forecast_resolution"] = track_record
 
     # Always run deterministic confidence caps + Pass A/B validator before finalizing
     apply_confidence_caps(forecast, snapshot)
