@@ -1,0 +1,34 @@
+name: QA
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          if [ -f requirements.txt ]; then
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt
+          else
+            echo "No requirements.txt; tests use the Python standard library."
+          fi
+
+      - name: Scoring tests
+        run: python scoring/test_scoring.py
+
+      - name: Forecaster tests
+        run: python -m unittest forecaster.test_forecaster -v
+
+      - name: QA checks
+        run: python qa/run_qa_checks.py
