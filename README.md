@@ -65,3 +65,8 @@ The dashboard supports keyboard access to watchlist rows/cards and warning-patte
 ## Research methodology status
 
 The methodology, source registry, indicator dictionary, event-review rubric, data-governance rules and validation protocol are maintained under methodology/. The current scoring configuration remains experimental until the outcome registry and pseudo-real-time validation protocol have been completed. Event discovery feeds are not direct measurements of incident prevalence; only reviewed records can enter a future event score.
+
+
+## Information environment and claim verification
+
+See [the information-environment methodology](methodology/information_environment.md) and [claim assessment rubric](methodology/claim_assessment_rubric.md). This research extension separates narrative diffusion, source profiles and claim evidence. Virality is not truth; source reputation is not a claim verdict; the ordinal evidence-strength score is not a probability. It remains in shadow/research mode and is excluded from the priority risk composite pending validation.
