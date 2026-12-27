@@ -35,6 +35,7 @@ npm test
 npm run build
 python3 scoring/test_scoring.py
 python3 -m unittest forecaster.test_forecaster
+python3 -m unittest pipeline.test_events
 python3 qa/run_qa_checks.py
 ```
 
@@ -59,3 +60,8 @@ Selecting an indicator or warning pattern now updates the selected/pressed state
 ### Dashboard accessibility and interaction
 
 The dashboard supports keyboard access to watchlist rows/cards and warning-pattern cards. The mobile inspector opens as a modal dialog, moves focus into the dialog, traps Tab navigation while open, closes with Escape, and restores focus to the selected item. Focus indicators remain visible, and non-essential transitions respect the operating system's reduced-motion preference. The build runs JavaScript syntax checks before validating the generated dashboard data bundle.
+
+
+## Research methodology status
+
+The methodology, source registry, indicator dictionary, event-review rubric, data-governance rules and validation protocol are maintained under methodology/. The current scoring configuration remains experimental until the outcome registry and pseudo-real-time validation protocol have been completed. Event discovery feeds are not direct measurements of incident prevalence; only reviewed records can enter a future event score.
