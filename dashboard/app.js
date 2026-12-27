@@ -1127,7 +1127,7 @@
       const totCount = p.total_components ?? comps.length;
       const cap = p.confidence_cap ? `<span class="pill">Conf. cap: ${esc(p.confidence_cap)}</span>` : "";
       return `
-        <div class="pattern-row ${sel}" data-pattern-id="${esc(p.pattern_id)}">
+        <button type="button" class="pattern-row ${sel}" data-pattern-id="${esc(p.pattern_id)}" aria-pressed="${sel ? "true" : "false"}">
           <div class="pattern-row-top">
             <div class="pattern-name">P${esc(p.pattern_number ?? "")} · ${esc(p.name)}</div>
             ${patternPill(p.status, p.is_cascading)}
@@ -1137,7 +1137,8 @@
             ${p.capped_by ? `<span>· Capped by ${esc(p.capped_by)}</span>` : ""}
             ${cap}
           </div>
-        </div>`;
+        </div>
+      </button>`;
     }).join("");
   }
 
