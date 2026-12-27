@@ -1,26 +1,55 @@
 #!/usr/bin/env python3
 """
 QA & Calibration Audit Script for the forecast-llm repository.
-Implements Sections 1 & 2 of qa-plan-v1.md against live artifacts.
+Implements Sections 1 & 2 of qa-plan-v1.md against live artifacts,
+plus v2 Section 3 historical stress-test benchmarks and Section 4
+live-LLM / rubric pre-publish gates.
 """
+import argparse
+import copy
 import json
 import os
 import re
 import sqlite3
 import sys
+import tempfile
 from datetime import datetime, date
 from pathlib import Path
 
-ROOT = str(Path(__file__).resolve().parent.parent)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(ROOT, "data/forecast.db")
 SCORED_PATH = os.path.join(ROOT, "data/scored_snapshot_v1.json")
 FORECAST_PATH = os.path.join(ROOT, "data/forecast_v1.json")
 LATEST_JSON_PATH = os.path.join(ROOT, "dashboard/data/latest.json")
 LATEST_JS_PATH = os.path.join(ROOT, "dashboard/data/latest.js")
 
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+_SCORING_DIR = os.path.join(ROOT, "scoring")
+if _SCORING_DIR not in sys.path:
+    sys.path.insert(0, _SCORING_DIR)
+
 blockers = []
 warnings = []
 passes = []
+
+_HTTP_URL_RE = re.compile(r"^https?://", re.I)
+_SECRET_MARKERS = ("sk-", "xai-", "ghp_", "AIza")
+_RUBRIC_INDICATORS = ("IND-02", "IND-04", "IND-07", "IND-08")
+_RUBRIC_RELIABILITY = {
+    "IND-02": {"low"},
+    "IND-04": {"low"},
+    "IND-07": {"low", "low_medium"},
+    "IND-08": {"low"},
+}
+_STRESS_CHECKPOINTS = (
+    "2008-12-31",
+    "2018-12-31",
+    "2019-12-31",
+    "2020-04-30",
+    "2022-09-30",
+    "2023-03-31",
+)
 
 def check(cond, label, severity="B", detail=""):
     msg = f"[{severity}] {label}" + (f" — {detail}" if detail else "")
@@ -327,6 +356,514 @@ for sc in forecast.get("scenarios", []):
 
 check(len(cap_errors) == 0, "All scenario confidence caps enforced deterministically", "B", "; ".join(cap_errors))
 check(len(pred_errors) == 0, "All confirming/falsifying signal predicates valid & within horizon", "B", "; ".join(pred_errors))
+
+# ---------------------------------------------------------
+# Helpers for v2 stress-test & publish-gate lanes
+# ---------------------------------------------------------
+def _headline_value(snap, metric):
+    block = (snap.get("summary_scores") or {}).get(metric)
+    if isinstance(block, dict):
+        return block.get("value")
+    return block
+
+
+def _indicator(snap, indicator_id):
+    return next((i for i in snap.get("indicators", []) if i.get("indicator_id") == indicator_id), None)
+
+
+def _pattern(snap, pattern_id=None, pattern_number=None):
+    for p in snap.get("patterns", []) or []:
+        if pattern_id and p.get("pattern_id") == pattern_id:
+            return p
+        if pattern_number is not None and p.get("pattern_number") == pattern_number:
+            return p
+    return None
+
+
+def _scored_priority_count(snap):
+    return sum(
+        1
+        for i in snap.get("indicators", [])
+        if i.get("is_priority_15") and i.get("data_status") == "ok" and i.get("scores") is not None
+    )
+
+
+def _triggered_patterns(snap):
+    return [p for p in (snap.get("patterns") or []) if p.get("status") == "triggered"]
+
+
+def _elevated_patterns(snap):
+    return [p for p in (snap.get("patterns") or []) if p.get("status") in ("watch", "triggered")]
+
+
+def _is_http_url(url):
+    return isinstance(url, str) and bool(_HTTP_URL_RE.match(url.strip()))
+
+
+def _run_asof_checkpoint(as_of_date: str):
+    """Copy forecast.db read-only, strip post-as_of rows, and score with no lookahead."""
+    import engine  # scoring/engine.py production math
+
+    tmp_dir = tempfile.TemporaryDirectory()
+    tmp_db = os.path.join(tmp_dir.name, "asof.db")
+    src = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+    tgt = sqlite3.connect(tmp_db)
+    src.backup(tgt)
+    src.close()
+
+    tgt.execute("DELETE FROM observations WHERE obs_date > ?", (as_of_date,))
+    tgt.execute("DELETE FROM events WHERE published_date > ?", (as_of_date,))
+    tgt.commit()
+
+    leaked_obs = tgt.execute(
+        "SELECT COUNT(*) FROM observations WHERE obs_date > ?", (as_of_date,)
+    ).fetchone()[0]
+    leaked_events = tgt.execute(
+        "SELECT COUNT(*) FROM events WHERE published_date > ?", (as_of_date,)
+    ).fetchone()[0]
+    leaked_latest = tgt.execute(
+        """
+        SELECT COUNT(*) FROM (
+            SELECT series_id, MAX(obs_date) AS latest_date
+            FROM observations
+            GROUP BY series_id
+        ) WHERE latest_date > ?
+        """,
+        (as_of_date,),
+    ).fetchone()[0]
+    tgt.close()
+
+    snapshot = engine.run_scoring(
+        db_path=Path(tmp_db),
+        config_path=Path(ROOT) / "scoring" / "config_v1.json",
+        as_of=date.fromisoformat(as_of_date),
+        out_path=None,
+    )
+
+    leaked_snapshot = []
+    for ind in snapshot.get("indicators", []) or []:
+        od = ind.get("observation_date")
+        if od and str(od)[:10] > as_of_date:
+            leaked_snapshot.append(f"{ind.get('indicator_id')} observation_date={od}")
+        for series in ind.get("sub_series", []) or []:
+            sod = series.get("observation_date")
+            if sod and str(sod)[:10] > as_of_date:
+                leaked_snapshot.append(f"{series.get('series_id')} observation_date={sod}")
+
+    tmp_dir.cleanup()
+    return {
+        "as_of_date": as_of_date,
+        "snapshot": snapshot,
+        "leaked_obs": leaked_obs,
+        "leaked_events": leaked_events,
+        "leaked_latest": leaked_latest,
+        "leaked_snapshot": leaked_snapshot,
+        "no_lookahead": leaked_obs == 0 and leaked_events == 0 and leaked_latest == 0 and not leaked_snapshot,
+    }
+
+
+def _load_known_rubric_versions():
+    conn_rv = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+    rows = conn_rv.execute(
+        "SELECT indicator_id, version, rubric_id FROM rubric_versions"
+    ).fetchall()
+    conn_rv.close()
+    by_indicator = {}
+    versions = set()
+    for indicator_id, version, rubric_id in rows:
+        versions.add(str(version))
+        versions.add(str(rubric_id))
+        by_indicator.setdefault(indicator_id, set()).update({str(version), str(rubric_id)})
+    return {"by_indicator": by_indicator, "versions": versions}
+
+
+def _normalize_known_rubric_versions(known_rubric_versions):
+    if known_rubric_versions is None:
+        return _load_known_rubric_versions()
+    by_indicator = {}
+    versions = set()
+    if isinstance(known_rubric_versions, dict):
+        if "by_indicator" in known_rubric_versions or "versions" in known_rubric_versions:
+            raw_by = known_rubric_versions.get("by_indicator") or {}
+            for iid, vals in raw_by.items():
+                bucket = {str(v) for v in (vals if isinstance(vals, (list, set, tuple)) else [vals])}
+                by_indicator[iid] = bucket
+                versions.update(bucket)
+            versions.update(str(v) for v in (known_rubric_versions.get("versions") or []))
+            return {"by_indicator": by_indicator, "versions": versions}
+        for key, val in known_rubric_versions.items():
+            if isinstance(val, (list, set, tuple)):
+                bucket = {str(v) for v in val}
+                by_indicator[str(key)] = bucket
+                versions.update(bucket)
+            else:
+                versions.add(str(val))
+                by_indicator.setdefault(str(key), set()).add(str(val))
+        return {"by_indicator": by_indicator, "versions": versions}
+    if isinstance(known_rubric_versions, (list, set, tuple)):
+        for item in known_rubric_versions:
+            if isinstance(item, dict):
+                iid = item.get("indicator_id")
+                for field in ("version", "rubric_version", "rubric_id"):
+                    if item.get(field) is not None:
+                        versions.add(str(item[field]))
+                        if iid:
+                            by_indicator.setdefault(iid, set()).add(str(item[field]))
+            else:
+                versions.add(str(item))
+        return {"by_indicator": by_indicator, "versions": versions}
+    versions.add(str(known_rubric_versions))
+    return {"by_indicator": by_indicator, "versions": versions}
+
+
+def _excerpt_index(snapshot_obj):
+    index = {}
+    for exc in (snapshot_obj.get("verified_excerpts") or snapshot_obj.get("recent_events") or []):
+        for key in (exc.get("excerpt_id"), exc.get("event_id")):
+            if key:
+                index[key] = exc
+    return index
+
+
+def _rubric_events(indicator):
+    events = []
+    for key in ("rubric_evidence", "scored_events"):
+        val = indicator.get(key)
+        if isinstance(val, list):
+            events.extend(val)
+    meta = indicator.get("rubric_meta") or {}
+    if isinstance(meta, dict):
+        for key in ("rubric_evidence", "scored_events", "events"):
+            val = meta.get(key)
+            if isinstance(val, list):
+                events.extend(val)
+    return events
+
+
+def _event_url(event):
+    if not isinstance(event, dict):
+        return None
+    for key in ("url", "evidence_url", "source_url"):
+        if event.get(key):
+            return event.get(key)
+    return None
+
+
+def _event_contribution(event):
+    if not isinstance(event, dict):
+        return 0.0
+    for key in ("score_contribution", "severity_weight", "weight", "contribution"):
+        if event.get(key) is not None:
+            try:
+                return float(event.get(key))
+            except (TypeError, ValueError):
+                return None
+    return 0.0
+
+
+def _indicator_rubric_version(indicator):
+    if indicator.get("rubric_version"):
+        return indicator.get("rubric_version")
+    meta = indicator.get("rubric_meta") or {}
+    if isinstance(meta, dict):
+        return meta.get("rubric_version") or meta.get("version") or meta.get("rubric_id")
+    return None
+
+
+def audit_live_llm_publish_gate(forecast_obj, snapshot_obj, known_rubric_versions=None):
+    """Pre-publish gate: Pass A/B, citation URLs, rubric evidence, secret scan."""
+    from forecaster.validator import validate_forecast
+
+    violations = []
+    report = validate_forecast(forecast_obj, snapshot_obj)
+    if not report.get("passed"):
+        rejected = report.get("rejected_claims") or ["validate_forecast failed"]
+        violations.extend(f"validate_forecast: {claim}" for claim in rejected)
+
+    excerpts = _excerpt_index(snapshot_obj)
+    for cit in forecast_obj.get("evidence_citations", []) or []:
+        ref_type = cit.get("ref_type")
+        if ref_type not in ("excerpt", "event_excerpt"):
+            continue
+        cid = cit.get("citation_id", "<missing_id>")
+        resolved = None
+        for key in (cit.get("excerpt_id"), cit.get("event_id")):
+            if key and key in excerpts:
+                resolved = excerpts[key]
+                break
+        candidate_urls = [cit.get("url"), cit.get("source_url"), cit.get("evidence_url")]
+        if resolved:
+            candidate_urls.extend([resolved.get("url"), resolved.get("source_url"), resolved.get("evidence_url")])
+        if not any(_is_http_url(u) for u in candidate_urls):
+            violations.append(
+                f"citation {cid}: excerpt/event_excerpt does not resolve to an http(s) source URL"
+            )
+
+    known = _normalize_known_rubric_versions(known_rubric_versions)
+    indicators = {i.get("indicator_id"): i for i in (snapshot_obj.get("indicators") or [])}
+    for iid in _RUBRIC_INDICATORS:
+        ind = indicators.get(iid)
+        if not ind:
+            continue
+        if ind.get("data_status") == "awaiting_llm_rubric" or ind.get("scores") is None:
+            continue
+        version = _indicator_rubric_version(ind)
+        allowed = set(known["versions"])
+        if iid in known["by_indicator"]:
+            allowed |= known["by_indicator"][iid]
+        if not version or str(version) not in allowed:
+            violations.append(f"{iid}: rubric_version {version!r} is missing or not in rubric_versions")
+        events = _rubric_events(ind)
+        if not events:
+            violations.append(f"{iid}: scored rubric indicator missing non-empty rubric_evidence/scored_events")
+        else:
+            for idx, event in enumerate(events):
+                if not _is_http_url(_event_url(event)):
+                    violations.append(f"{iid}: scored event[{idx}] missing http(s) URL")
+        allowed_rel = _RUBRIC_RELIABILITY[iid]
+        rel = ind.get("reliability")
+        if rel not in allowed_rel:
+            violations.append(f"{iid}: reliability {rel!r} exceeds cap {sorted(allowed_rel)}")
+        if iid == "IND-08":
+            for idx, event in enumerate(events):
+                status = str((event or {}).get("verification_status") or "").lower()
+                if status != "confirmed":
+                    contrib = _event_contribution(event)
+                    if contrib is None or abs(contrib) > 0:
+                        violations.append(
+                            f"IND-08: alleged/unconfirmed event[{idx}] has non-zero score contribution {contrib}"
+                        )
+
+    serialized = json.dumps(forecast_obj, default=str) + json.dumps(snapshot_obj, default=str)
+    for marker in _SECRET_MARKERS:
+        if marker in serialized:
+            violations.append(f"secret/API key marker {marker!r} found in serialized forecast or snapshot")
+
+    return {"passed": len(violations) == 0, "violations": violations, "validation_report": report}
+
+
+# ---------------------------------------------------------
+# SECTION 3: Historical Stress-Test Calibration Benchmarks
+# ---------------------------------------------------------
+_cli = argparse.ArgumentParser(add_help=True)
+_cli.add_argument("--skip-stress", action="store_true", help="Skip Section 3 historical stress-test checkpoints")
+_args, _unknown = _cli.parse_known_args()
+
+stress_results = {}
+if _args.skip_stress:
+    print("\n=== SECTION 3: HISTORICAL STRESS-TEST CALIBRATION BENCHMARKS ===")
+    print("Skipped (--skip-stress).")
+else:
+    print("\n=== SECTION 3: HISTORICAL STRESS-TEST CALIBRATION BENCHMARKS ===")
+    lookahead_issues = []
+    bounds_issues_hist = []
+    for as_of in _STRESS_CHECKPOINTS:
+        result = _run_asof_checkpoint(as_of)
+        stress_results[as_of] = result
+        snap_h = result["snapshot"]
+        sev = _headline_value(snap_h, "severity")
+        sysr = _headline_value(snap_h, "systemic_risk")
+        urg = _headline_value(snap_h, "urgency")
+        scored_n = _scored_priority_count(snap_h)
+        trig = [p.get("pattern_id") for p in _triggered_patterns(snap_h)]
+        print(
+            f"  {as_of}: Sev={sev} Sys={sysr} Urg={urg} scored_priority={scored_n} "
+            f"triggered={trig or 'none'} no_lookahead={result['no_lookahead']}"
+        )
+        if not result["no_lookahead"]:
+            lookahead_issues.append(
+                f"{as_of}: leaked_obs={result['leaked_obs']} leaked_events={result['leaked_events']} "
+                f"leaked_latest={result['leaked_latest']} snapshot={result['leaked_snapshot']}"
+            )
+        for metric, value in (("severity", sev), ("systemic_risk", sysr), ("urgency", urg)):
+            if value is None or not (0 <= float(value) <= 100):
+                bounds_issues_hist.append(f"{as_of} {metric}={value}")
+
+    check(
+        len(lookahead_issues) == 0,
+        "Strict no-lookahead across all 6 checkpoints (obs_date, published_date, latest_date <= as_of)",
+        "B",
+        "; ".join(lookahead_issues),
+    )
+    check(
+        len(bounds_issues_hist) == 0,
+        "All 0–100 headline summary_scores stay within [0, 100] at stress-test checkpoints",
+        "B",
+        "; ".join(bounds_issues_hist),
+    )
+
+    snap_2008 = stress_results["2008-12-31"]["snapshot"]
+    trig_2008 = _triggered_patterns(snap_2008)
+    scored_2008 = _scored_priority_count(snap_2008)
+    check(
+        len(trig_2008) == 0 and scored_2008 <= 3,
+        "Benchmark 1 (2008-12-31): 0 false triggers and sparse coverage tracked (scored_priority <= 3)",
+        "B",
+        f"triggers={[p.get('pattern_id') for p in trig_2008]} scored_priority={scored_2008}",
+    )
+
+    calm_issues = []
+    for as_of in ("2018-12-31", "2019-12-31"):
+        snap_c = stress_results[as_of]["snapshot"]
+        trig_c = _triggered_patterns(snap_c)
+        sev_c = float(_headline_value(snap_c, "severity"))
+        sys_c = float(_headline_value(snap_c, "systemic_risk"))
+        urg_c = float(_headline_value(snap_c, "urgency"))
+        if trig_c:
+            calm_issues.append(f"{as_of}: false triggers {[p.get('pattern_id') for p in trig_c]}")
+        if not (sev_c < 35 and sys_c < 25 and urg_c < 20):
+            calm_issues.append(f"{as_of}: scores Sev={sev_c} Sys={sys_c} Urg={urg_c} not calm")
+    check(
+        len(calm_issues) == 0,
+        "Benchmark 2 (2018-12-31 & 2019-12-31): 0 false triggers and calm scores",
+        "B",
+        "; ".join(calm_issues),
+    )
+
+    snap_2019 = stress_results["2019-12-31"]["snapshot"]
+    snap_2020 = stress_results["2020-04-30"]["snapshot"]
+    calm_2019_urgency = float(_headline_value(snap_2019, "urgency"))
+    calm_2019_severity = float(_headline_value(snap_2019, "severity"))
+    calm_2019_systemic = float(_headline_value(snap_2019, "systemic_risk"))
+    ind09 = _indicator(snap_2020, "IND-09") or {}
+    ind09_scores = ind09.get("scores") or {}
+    ind09_sev = (ind09_scores.get("severity") or {}).get("value")
+    ind09_urg = (ind09_scores.get("urgency") or {}).get("value")
+    covid_urg = float(_headline_value(snap_2020, "urgency"))
+    covid_sev = float(_headline_value(snap_2020, "severity"))
+    covid_sys = float(_headline_value(snap_2020, "systemic_risk"))
+    covid_ok = (
+        ind09_sev is not None
+        and ind09_urg is not None
+        and float(ind09_sev) >= 55
+        and float(ind09_urg) >= 40
+        and covid_urg >= max(20.0, 2.0 * calm_2019_urgency)
+        and covid_sev > calm_2019_severity
+        and covid_sys > calm_2019_systemic
+    )
+    check(
+        covid_ok,
+        "Benchmark 3 (2020-04-30 vs 2019-12-31): IND-09 spike and headline scores exceed calm 2019",
+        "B",
+        (
+            f"IND-09 Sev={ind09_sev} Urg={ind09_urg}; headline Sev={covid_sev} Sys={covid_sys} Urg={covid_urg}; "
+            f"calm_2019 Sev={calm_2019_severity} Sys={calm_2019_systemic} Urg={calm_2019_urgency}"
+        ),
+    )
+
+    snap_2022 = stress_results["2022-09-30"]["snapshot"]
+    snap_2023 = stress_results["2023-03-31"]["snapshot"]
+    sev_2022 = float(_headline_value(snap_2022, "severity"))
+    urg_2022 = float(_headline_value(snap_2022, "urgency"))
+    sys_2022 = float(_headline_value(snap_2022, "systemic_risk"))
+    elevated_2022 = _elevated_patterns(snap_2022)
+    pat04 = _pattern(snap_2023, pattern_id="pat_04", pattern_number=4) or {}
+    ind11 = _indicator(snap_2023, "IND-11") or {}
+    ind11_sev = ((ind11.get("scores") or {}).get("severity") or {}).get("value")
+    print(f"[INFO] 2023-03-31 SVB telemetry: pat_04={pat04.get('status')}, IND-11 Sev={ind11_sev}")
+    bench4_ok = (
+        sev_2022 >= 45
+        and urg_2022 >= 25
+        and sys_2022 > calm_2019_systemic
+        and len(elevated_2022) >= 1
+        and pat04.get("status") in ("watch", "triggered")
+    )
+    check(
+        bench4_ok,
+        "Benchmark 4 (2022-09-30 & 2023-03-31): tightening stress and SVB pat_04 watch/triggered",
+        "B",
+        (
+            f"2022 Sev={sev_2022} Urg={urg_2022} Sys={sys_2022} elevated={[p.get('pattern_id') for p in elevated_2022]}; "
+            f"2023 pat_04={pat04.get('status')} IND-11 Sev={ind11_sev}"
+        ),
+    )
+
+# ---------------------------------------------------------
+# SECTION 4: Live-LLM & Rubric Pre-Publish Validator Gates
+# ---------------------------------------------------------
+print("\n=== SECTION 4: LIVE-LLM & RUBRIC PRE-PUBLISH VALIDATOR GATES ===")
+live_gate = audit_live_llm_publish_gate(forecast, scored)
+print("live publish gate:", json.dumps({"passed": live_gate["passed"], "violations": live_gate["violations"]}))
+check(
+    live_gate["passed"] and len(live_gate["violations"]) == 0,
+    "audit_live_llm_publish_gate passes with 0 violations on live forecast_v1.json + scored_snapshot_v1.json",
+    "B",
+    "; ".join(live_gate["violations"]),
+)
+
+attack_results = []
+
+# 1. fabricated "72% probability"
+fc_a1 = copy.deepcopy(forecast)
+fc_a1.setdefault("executive_summary", {})["text"] = (
+    str(fc_a1.get("executive_summary", {}).get("text", "")) + ' There is a 72% probability of collapse.'
+)
+gate_a1 = audit_live_llm_publish_gate(fc_a1, scored)
+attack_results.append(("fabricated 72% probability", not gate_a1["passed"]))
+
+# 2. ungrounded "99.4" prose figure
+fc_a2 = copy.deepcopy(forecast)
+fc_a2.setdefault("executive_summary", {})["text"] = (
+    str(fc_a2.get("executive_summary", {}).get("text", "")) + " The composite stress reading is 99.4."
+)
+gate_a2 = audit_live_llm_publish_gate(fc_a2, scored)
+attack_results.append(("ungrounded 99.4 prose figure", not gate_a2["passed"]))
+
+# 3. excerpt citation missing http(s):// URL
+fc_a3 = copy.deepcopy(forecast)
+snap_a3 = copy.deepcopy(scored)
+fc_a3.setdefault("evidence_citations", []).append(
+    {
+        "citation_id": "cit_attack_excerpt",
+        "ref_type": "excerpt",
+        "excerpt_id": "exc_attack_no_http",
+        "quote": "synthetic excerpt without a web URL",
+        "url": "ftp://example.invalid/evidence",
+    }
+)
+snap_a3.setdefault("verified_excerpts", []).append(
+    {
+        "excerpt_id": "exc_attack_no_http",
+        "excerpt_text": "synthetic excerpt without a web URL",
+        "url": "ftp://example.invalid/evidence",
+        "title": "Synthetic excerpt",
+    }
+)
+gate_a3 = audit_live_llm_publish_gate(fc_a3, snap_a3)
+attack_results.append(("excerpt citation missing http(s) URL", not gate_a3["passed"]))
+
+# 4. IND-08 alleged event with non-zero score_contribution=3.0
+snap_a4 = copy.deepcopy(scored)
+ind08 = _indicator(snap_a4, "IND-08")
+if ind08 is not None:
+    ind08["data_status"] = "ok"
+    ind08["scores"] = {
+        "severity": {"value": 12.0, "inputs": {}},
+        "systemic_risk": {"value": 6.0, "inputs": {}},
+        "urgency": {"value": 4.0, "inputs": {}},
+    }
+    ind08["reliability"] = "low"
+    ind08["rubric_version"] = "1.0.0"
+    ind08["scored_events"] = [
+        {
+            "event_id": "evt_ind08_alleged_attack",
+            "url": "https://example.invalid/ind08-alleged",
+            "verification_status": "alleged",
+            "score_contribution": 3.0,
+        }
+    ]
+    ind08["rubric_evidence"] = ind08["scored_events"]
+gate_a4 = audit_live_llm_publish_gate(forecast, snap_a4)
+attack_results.append(("IND-08 alleged event with score_contribution=3.0", not gate_a4["passed"]))
+
+for label, blocked in attack_results:
+    print(f"  adversarial: {label}: {'BLOCKED' if blocked else 'LEAKED'}")
+check(
+    all(blocked for _, blocked in attack_results) and len(attack_results) == 4,
+    "Adversarial self-test suite of 4 synthetic attacks are ALL blocked by audit_live_llm_publish_gate",
+    "B",
+    "; ".join(f"{label}={'blocked' if blocked else 'leaked'}" for label, blocked in attack_results),
+)
 
 # Summary
 print("\n=== QA SCRIPT SUMMARY ===")
