@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/dashboard/index.html" },
+    { "source": "/styles.css", "destination": "/dashboard/styles.css" },
+    { "source": "/app.js", "destination": "/dashboard/app.js" },
+    { "source": "/methodology.js", "destination": "/dashboard/methodology.js" },
+    { "source": "/data/:path*", "destination": "/dashboard/data/:path*" }
+  ]
+}

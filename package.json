@@ -1,0 +1,9 @@
+{
+  "name": "indicator-forecast-monitor",
+  "private": true,
+  "description": "US Indicator-Based Forecasting Monitor dashboard",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node -e \"require('fs').accessSync('dashboard/index.html'); require('fs').accessSync('dashboard/data/latest.json'); console.log('dashboard ready')\""
+  }
+}
