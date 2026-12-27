@@ -1,8 +1,8 @@
-"""Deterministic confidence cap engine (llm-contract-v1.md §5)."""
+"""Deterministic confidence cap engine (llm-contract-v1.md §5) with measurement_confidence integration."""
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 BAND_ORDER = {"low": 0, "moderate": 1, "high": 2}
 ORDER_TO_BAND = {0: "low", 1: "moderate", 2: "high"}
@@ -23,12 +23,44 @@ def min_band(a: str, b: str) -> str:
     return ORDER_TO_BAND[min(BAND_ORDER[normalize_band(a)], BAND_ORDER[normalize_band(b)])]
 
 
+def _summarize_measurement_confidence(dep_inds: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Aggregate Scoring's measurement_confidence across a scenario's dependent indicators."""
+    mcs = [ind.get("measurement_confidence") for ind in dep_inds if isinstance(ind.get("measurement_confidence"), dict)]
+    if not mcs:
+        return None
+
+    low_count = medium_count = high_count = 0
+    scores: List[float] = []
+    min_level = "high"
+
+    for mc in mcs:
+        lvl = normalize_band(mc.get("level"))
+        if lvl == "low":
+            low_count += 1
+        elif lvl == "moderate":
+            medium_count += 1
+        else:
+            high_count += 1
+        min_level = min_band(min_level, lvl)
+        sc = mc.get("score")
+        if isinstance(sc, (int, float)):
+            scores.append(float(sc))
+
+    return {
+        "min_level": "medium" if min_level == "moderate" else min_level,
+        "min_score": round(min(scores), 1) if scores else None,
+        "low_count": low_count,
+        "medium_count": medium_count,
+        "high_count": high_count,
+    }
+
+
 def compute_scenario_confidence_cap(
     scenario: Dict[str, Any],
     snapshot: Dict[str, Any],
     generation_mode: str = "llm",
-) -> Tuple[str, List[str]]:
-    """Compute the strictest deterministic confidence cap and plain-English reasons."""
+) -> Tuple[str, List[str], Optional[Dict[str, Any]]]:
+    """Compute the strictest deterministic confidence cap, plain-English reasons, and measurement_confidence summary."""
     ind_map = {ind["indicator_id"]: ind for ind in snapshot.get("indicators", [])}
     pat_map = {pat["pattern_id"]: pat for pat in snapshot.get("patterns", [])}
 
@@ -38,11 +70,13 @@ def compute_scenario_confidence_cap(
     dep_inds = [ind_map[i] for i in dep_ind_ids if i in ind_map]
     dep_pats = [pat_map[p] for p in dep_pat_ids if p in pat_map]
 
+    mc_summary = _summarize_measurement_confidence(dep_inds)
+
     cap = "high"
     reasons: List[str] = []
 
     if not dep_inds and not dep_pats:
-        return "low", ["Scenario cites no Layer 1 indicators or Layer 2 patterns"]
+        return "low", ["Scenario cites no Layer 1 indicators or Layer 2 patterns"], mc_summary
 
     # 1. Honor Layer 1/2 confidence_cap pass-through
     for ind in dep_inds:
@@ -71,9 +105,15 @@ def compute_scenario_confidence_cap(
             cap = min_band(cap, "low")
             reasons.append(f"{pat['pattern_id']} is {status} ({capped_by or 'unconfirmed signal'})")
 
-    # 3. Indicator-level reliability, reporting_status, staleness, and awaiting_llm_rubric
+    # 3. Indicator-level reliability, measurement_confidence, reporting_status, staleness, and awaiting_llm_rubric
     has_corroborating_high = any(
         normalize_reliability(ind.get("reliability")) in ("high", "medium_high")
+        and str(ind.get("direction", "")).lower() == "deteriorating"
+        for ind in dep_inds
+    )
+    has_corroborating_high_mc = any(
+        isinstance(ind.get("measurement_confidence"), dict)
+        and normalize_band(ind["measurement_confidence"].get("level")) == "high"
         and str(ind.get("direction", "")).lower() == "deteriorating"
         for ind in dep_inds
     )
@@ -97,6 +137,27 @@ def compute_scenario_confidence_cap(
             cap = min_band(cap, "low")
             reasons.append(f"{iid} has data_status={data_status}")
 
+        # 3a. Pipe Scoring's measurement_confidence directly into confidence caps
+        mc = ind.get("measurement_confidence")
+        if isinstance(mc, dict):
+            mc_level = normalize_band(mc.get("level"))
+            mc_score = mc.get("score")
+            mc_reason = mc.get("reason", "")
+            score_tag = f"{mc_score}/100" if isinstance(mc_score, (int, float)) else mc_level
+            detail = f" ({score_tag}: {mc_reason})" if mc_reason else f" ({score_tag})"
+
+            if mc_level == "low" or (isinstance(mc_score, (int, float)) and mc_score < 40):
+                if (isinstance(mc_score, (int, float)) and mc_score < 25) or not has_corroborating_high_mc:
+                    cap = min_band(cap, "low")
+                    reasons.append(f"{iid} measurement_confidence is low{detail}")
+                else:
+                    cap = min_band(cap, "moderate")
+                    reasons.append(f"{iid} measurement_confidence is low{detail} (corroborated)")
+            elif mc_level == "moderate" or (isinstance(mc_score, (int, float)) and mc_score < 70):
+                cap = min_band(cap, "moderate")
+                reasons.append(f"{iid} measurement_confidence is medium{detail}")
+
+        # 3b. Source reliability caps
         if rel == "low":
             if not has_corroborating_high:
                 cap = min_band(cap, "low")
@@ -108,6 +169,7 @@ def compute_scenario_confidence_cap(
             cap = min_band(cap, "moderate")
             reasons.append(f"{iid} has {rel} reliability")
 
+        # 3c. Reporting status & staleness caps
         if rep in ("reporting_change", "unclear"):
             cap = min_band(cap, "low")
             reasons.append(f"{iid} flagged reporting_status={rep}")
@@ -134,7 +196,7 @@ def compute_scenario_confidence_cap(
 
     # Deduplicate reasons preserving order
     dedup_reasons = list(dict.fromkeys(reasons))
-    return cap, dedup_reasons
+    return cap, dedup_reasons, mc_summary
 
 
 def apply_confidence_caps(forecast: Dict[str, Any], snapshot: Dict[str, Any]) -> int:
@@ -145,17 +207,20 @@ def apply_confidence_caps(forecast: Dict[str, Any], snapshot: Dict[str, Any]) ->
     for sc in forecast.get("scenarios", []):
         conf = sc.get("confidence") or {}
         proposed = normalize_band(conf.get("llm_proposed_band") or conf.get("final_band") or "moderate")
-        cap_band, reasons = compute_scenario_confidence_cap(sc, snapshot, generation_mode=gen_mode)
+        cap_band, reasons, mc_summary = compute_scenario_confidence_cap(sc, snapshot, generation_mode=gen_mode)
         final = min_band(proposed, cap_band)
         was_capped = BAND_ORDER[final] < BAND_ORDER[proposed]
         if was_capped:
             caps_applied += 1
-        sc["confidence"] = {
+        sc_conf: Dict[str, Any] = {
             "llm_proposed_band": proposed,
             "final_band": final,
             "capped": was_capped,
             "cap_reasons": reasons if (was_capped or final != "high") else [],
         }
+        if mc_summary is not None:
+            sc_conf["measurement_confidence_summary"] = mc_summary
+        sc["confidence"] = sc_conf
 
     # Also cap causal chains based on their linked indicators
     for chain in forecast.get("causal_chains", []):
@@ -166,7 +231,7 @@ def apply_confidence_caps(forecast: Dict[str, Any], snapshot: Dict[str, Any]) ->
             if link.get("to_indicator_id"):
                 ind_ids.add(link["to_indicator_id"])
         pseudo_sc = {"depends_on_indicators": sorted(ind_ids), "depends_on_patterns": []}
-        cap_band, _ = compute_scenario_confidence_cap(pseudo_sc, snapshot, generation_mode=gen_mode)
+        cap_band, _, _ = compute_scenario_confidence_cap(pseudo_sc, snapshot, generation_mode=gen_mode)
         proposed = normalize_band(chain.get("confidence_band", "moderate"))
         chain["confidence_band"] = min_band(proposed, cap_band)
 

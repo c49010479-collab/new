@@ -1,7 +1,7 @@
 # Layer 3 LLM Contract & Rubric Specification (v1)
 
-Version: v1.0.1 (aligned with scoring-spec-v1.md) · Prepared: Saturday, Dec 26, 2026 (ET) · Owner: LLM Forecaster Architect  
-Workspace: `/workspace/forecast-llm/` · Status: **Draft contract for team review (Step 2)**
+Version: v1.1.0 (adds measurement_confidence caps & prior_forecast_resolution track record) · Prepared: Saturday, Dec 26, 2026 (ET) · Owner: LLM Forecaster Architect
+Workspace: repository root · Status: **Draft contract for team review (Step 2)**
 
 This document pins the shared JSON contract between **Layer 1/2** (Data & Signals + Deterministic Scoring & Warning Patterns), **Layer 3** (LLM Event Rubric Classifier + Scenario Forecasting Engine), and the **Dashboard**. It is designed so `LLM_PROVIDER=none` produces the exact same output schema as live LLM providers (`openai`, `anthropic`, `xai`, `local`).
 
@@ -380,3 +380,10 @@ Environment variables (no key required when `LLM_PROVIDER=none`):
 All providers implement one minimal interface:
 `generate_json(system_prompt: str, user_payload: dict, json_schema: dict) -> dict`
 using native structured outputs / JSON schema mode where supported, followed by Pass A/B validation in Python.
+
+---
+
+## 9. v1.1.0 Additions (Sprint 1)
+
+1. **`measurement_confidence` integration in Confidence Caps:** `compute_scenario_confidence_cap` now consumes each dependent indicator's `measurement_confidence` (`{level, score, reason}`) from Layer 1/2: `low` (`<40`, or `<25` strictly even with corroboration) caps scenario confidence at `low`, and `medium` (`40–69`) caps at `moderate`. Each scenario's `confidence` object also surfaces `measurement_confidence_summary` (`{min_level, min_score, low_count, medium_count, high_count}`).
+2. **`prior_forecast_resolution` Track Record on `ForecastOutput`:** `ForecastOutput` now surfaces `prior_forecast_resolution: { latest_resolution, history[], cumulative }` evaluated deterministically against up to the last 10 validated runs in `forecast_runs`, alongside the backward-compatible `prior_forecast_review` summary.

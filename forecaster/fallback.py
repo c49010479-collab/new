@@ -85,6 +85,7 @@ def generate_deterministic_forecast(
     snapshot: Dict[str, Any],
     provider_meta: Dict[str, Any],
     prior_resolution: Optional[Dict[str, Any]] = None,
+    track_record: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Emit a schema-valid, citation-grounded ForecastOutput without calling any LLM."""
     now_dt = datetime.now(timezone.utc)
@@ -395,6 +396,22 @@ def generate_deterministic_forecast(
             "evidence_citation_ids": exec_cits,
         },
         "prior_forecast_review": prior_review,
+        "prior_forecast_resolution": track_record
+        if track_record is not None
+        else {
+            "latest_resolution": prior_resolution,
+            "history": [prior_resolution] if prior_resolution else [],
+            "cumulative": {
+                "runs_evaluated": 1 if prior_resolution else 0,
+                "total_signals": len(prior_resolution.get("signal_outcomes", [])) if prior_resolution else 0,
+                "met_count": prior_resolution.get("met_count", 0) if prior_resolution else 0,
+                "not_met_count": prior_resolution.get("not_met_count", 0) if prior_resolution else 0,
+                "pending_count": prior_resolution.get("pending_count", 0) if prior_resolution else 0,
+                "unobservable_count": prior_resolution.get("unobservable_count", 0) if prior_resolution else 0,
+                "confirming_met": prior_resolution.get("confirming_met", 0) if prior_resolution else 0,
+                "falsifying_met": prior_resolution.get("falsifying_met", 0) if prior_resolution else 0,
+            },
+        },
         "watch_priorities": {
             "realtime_emergency": realtime_emergency,
             "long_term_deterioration": long_term_deterioration,
