@@ -6,6 +6,6 @@
     "start": "node server.js",
     "build": "python3 dashboard/validate_bundle.py",
     "test": "node --test",
-    "test:qa": "python3 -m unittest tests.test_dashboard_validation -v"
+    "test:qa": "python3 -m unittest discover -s tests -p 'test_*.py' -v"
   }
 }
