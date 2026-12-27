@@ -11,18 +11,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
 
-      - name: Install dependencies
+      - name: Install Python dependencies
         run: |
-          if [ -f requirements.txt ]; then
-            python -m pip install --upgrade pip
-            pip install -r requirements.txt
-          else
-            echo "No requirements.txt; tests use the Python standard library."
-          fi
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Dashboard build and server security tests
+        run: |
+          npm run build
+          npm test
+          npm run test:qa
 
       - name: Scoring tests
         run: python scoring/test_scoring.py
