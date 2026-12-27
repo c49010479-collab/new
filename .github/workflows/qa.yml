@@ -29,6 +29,7 @@ jobs:
         run: |
           npm run build
           npm test
+          npm run test:qa
 
       - name: Scoring tests
         run: python scoring/test_scoring.py
