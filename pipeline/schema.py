@@ -62,7 +62,10 @@ CREATE TABLE IF NOT EXISTS events (
     summary TEXT,
     indicator_tags TEXT NOT NULL,         -- JSON list of indicator_ids
     retrieved_at TEXT NOT NULL,
-    source_hash TEXT NOT NULL
+    source_hash TEXT NOT NULL,
+    event_date TEXT,
+    candidate_tags TEXT NOT NULL DEFAULT '[]',
+    classification_status TEXT NOT NULL DEFAULT 'unreviewed'
 );
 
 CREATE INDEX IF NOT EXISTS idx_events_date ON events(published_date);
@@ -242,6 +245,15 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
     conn = sqlite3.connect(str(db_path))
     conn.row_factory = sqlite3.Row
     conn.executescript(DDL)
+    # Idempotent migrations for databases created before the evidence-review fields.
+    event_columns = {row[1] for row in conn.execute("PRAGMA table_info(events)")}
+    for column, declaration in (
+        ("event_date", "TEXT"),
+        ("candidate_tags", "TEXT NOT NULL DEFAULT '[]'"),
+        ("classification_status", "TEXT NOT NULL DEFAULT 'unreviewed'"),
+    ):
+        if column not in event_columns:
+            conn.execute(f"ALTER TABLE events ADD COLUMN {column} {declaration}")
     conn.executemany(
         """
         INSERT INTO indicators
@@ -310,25 +322,45 @@ def upsert_observations(conn: sqlite3.Connection, rows: list) -> int:
 
 def upsert_events(conn: sqlite3.Connection, rows: list) -> int:
     """
-    rows: list of tuples
-      (event_id, source, published_date, title, url, summary, indicator_tags_json, retrieved_at, source_hash)
+    Accept legacy 9-field rows and evidence-aware 12-field rows.
+    Evidence-aware tuple:
+      (event_id, source, published_date, event_date, title, url, summary,
+       verified_indicator_tags_json, candidate_tags_json, classification_status,
+       retrieved_at, source_hash)
     """
+    normalized = []
+    for row in rows:
+        if len(row) == 9:
+            event_id, source, published_date, title, url, summary, tags, retrieved_at, source_hash = row
+            row = (
+                event_id, source, published_date, None, title, url, summary,
+                tags, "[]", "unreviewed", retrieved_at, source_hash,
+            )
+        if len(row) != 12:
+            raise ValueError(f"event row must have 9 or 12 fields, got {len(row)}")
+        normalized.append(row)
     conn.executemany(
         """
         INSERT INTO events
-            (event_id, source, published_date, title, url, summary, indicator_tags, retrieved_at, source_hash)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            (event_id, source, published_date, event_date, title, url, summary,
+             indicator_tags, candidate_tags, classification_status, retrieved_at, source_hash)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(event_id) DO UPDATE SET
+            published_date=excluded.published_date,
+            event_date=excluded.event_date,
             title=excluded.title,
+            url=excluded.url,
             summary=excluded.summary,
             indicator_tags=excluded.indicator_tags,
+            candidate_tags=excluded.candidate_tags,
+            classification_status=excluded.classification_status,
             retrieved_at=excluded.retrieved_at,
             source_hash=excluded.source_hash
         """,
-        rows,
+        normalized,
     )
     conn.commit()
-    return len(rows)
+    return len(normalized)
 
 
 def log_run(conn: sqlite3.Connection, adapter: str, started_at: str, finished_at: str, status: str, rows_written: int, source_hash: str = None, error: str = None) -> None:
