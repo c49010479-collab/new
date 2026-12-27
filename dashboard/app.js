@@ -15,6 +15,7 @@
     timelineIndex: null,
     layout: "monitor",
     inspectorOpen: false,
+    drawerReturnFocus: null,
     activeScoreDrawer: null,
     patternFilter: "active",
     scenarioHorizon: "all",
@@ -1266,7 +1267,7 @@
       const sys = i.scores.systemic_risk?.value ?? null;
       const urg = i.scores.urgency?.value ?? null;
       return `
-        <tr class="${sel}" data-ind-id="${esc(i.indicator_id)}">
+        <tr class="${sel}" data-ind-id="${esc(i.indicator_id)}" tabindex="0" role="button" aria-label="Inspect ${esc(i.name)}" aria-pressed="${sel ? "true" : "false"}">
           <td class="num">${i.is_priority_15 ? `#${i.watchlist_number}` : "Sup"}</td>
           <td>
             <div class="ind-name">${esc(i.name)}</div>
@@ -1297,7 +1298,7 @@
         const urg = i.scores.urgency?.value ?? null;
         const idLabel = i.is_priority_15 ? `#${i.watchlist_number}` : i.indicator_id;
         return `
-          <article class="watch-card ${sel}" data-ind-id="${esc(i.indicator_id)}">
+          <button type="button" class="watch-card ${sel}" data-ind-id="${esc(i.indicator_id)}" aria-pressed="${sel ? "true" : "false"}" aria-label="Inspect ${esc(i.name)}">
             <div class="watch-card-top">
               <div>
                 <div class="watch-card-id">${esc(idLabel)} · ${esc(i.indicator_id)}</div>
@@ -1320,13 +1321,21 @@
               ${mcPill(i.measurement_confidence)}
             </div>
             ${i.measurement_confidence?.reason ? `<div class="ind-sub mc-reason">${esc(i.measurement_confidence.reason)}</div>` : ""}
-          </article>`;
+          </button>`;
       }).join("");
     }
 
     const bind = (el) => {
       el.querySelectorAll("[data-ind-id]").forEach((node) => {
         node.addEventListener("click", () => selectItem("indicator", node.dataset.indId, true));
+        if (node.tagName === "TR") {
+          node.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectItem("indicator", node.dataset.indId, true);
+            }
+          });
+        }
       });
     };
     bind(tbody);
@@ -1450,25 +1459,23 @@
   function setDrawerOpen(open) {
     const sheet = document.getElementById("inspector-sheet");
     const backdrop = document.getElementById("inspector-backdrop");
-    state.inspectorOpen = Boolean(open);
+    const wasOpen = state.inspectorOpen;
+    state.inspectorOpen = Boolean(open) && usesDrawer();
     if (!sheet || !backdrop) return;
-    if (state.inspectorOpen && usesDrawer()) {
-      sheet.hidden = false;
-      backdrop.hidden = false;
-      sheet.classList.remove("hidden");
-      backdrop.classList.remove("hidden");
-      requestAnimationFrame(() => sheet.classList.add("open"));
+    if (state.inspectorOpen) {
+      if (!wasOpen) state.drawerReturnFocus = document.activeElement;
+      sheet.hidden = false; backdrop.hidden = false;
+      sheet.classList.remove("hidden"); backdrop.classList.remove("hidden");
       document.body.classList.add("drawer-open");
+      requestAnimationFrame(() => { sheet.classList.add("open"); document.getElementById("inspector-close")?.focus(); });
     } else {
-      sheet.classList.remove("open");
-      sheet.classList.add("hidden");
-      backdrop.classList.add("hidden");
-      sheet.hidden = true;
-      backdrop.hidden = true;
+      sheet.classList.remove("open"); sheet.classList.add("hidden");
+      backdrop.classList.add("hidden"); sheet.hidden = true; backdrop.hidden = true;
       document.body.classList.remove("drawer-open");
+      if (wasOpen && state.drawerReturnFocus?.isConnected) state.drawerReturnFocus.focus();
+      state.drawerReturnFocus = null;
     }
   }
-
   function renderInspector(openDrawer = false) {
     const html = inspectorHtml();
     const desktop = document.getElementById("inspector-content");
@@ -1637,7 +1644,15 @@
     document.getElementById("inspector-close")?.addEventListener("click", () => setDrawerOpen(false));
     document.getElementById("inspector-backdrop")?.addEventListener("click", () => setDrawerOpen(false));
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") setDrawerOpen(false);
+      if (!state.inspectorOpen || !usesDrawer()) return;
+      if (e.key === "Escape") { e.preventDefault(); setDrawerOpen(false); return; }
+      if (e.key !== "Tab") return;
+      const sheet = document.getElementById("inspector-sheet");
+      const focusable = [...sheet.querySelectorAll("a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\"-1\"])")].filter((el) => !el.hidden && el.getAttribute("aria-hidden") !== "true");
+      if (!focusable.length) { e.preventDefault(); sheet.focus(); return; }
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !sheet.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !sheet.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
     });
     window.addEventListener("resize", () => {
       if (!usesDrawer()) setDrawerOpen(false);
