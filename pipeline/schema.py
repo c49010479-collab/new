@@ -79,8 +79,8 @@ CREATE TABLE IF NOT EXISTS claim_sources (
     canonical_url TEXT,
     source_type TEXT NOT NULL,              -- newsroom | journalist | agency | expert | witness | account | aggregator
     identity_transparency REAL CHECK(identity_transparency IS NULL OR identity_transparency BETWEEN 0 AND 1), -- evidence-based and nullable
-    correction_transparency REAL CHECK(correction_transparency IS NULL OR correction_transparency BETWEEN 0 AND 1)
-    sourcing_transparency REAL CHECK(sourcing_transparency IS NULL OR sourcing_transparency BETWEEN 0 AND 1)
+    correction_transparency REAL CHECK(correction_transparency IS NULL OR correction_transparency BETWEEN 0 AND 1),
+    sourcing_transparency REAL CHECK(sourcing_transparency IS NULL OR sourcing_transparency BETWEEN 0 AND 1),
     expertise_fit REAL CHECK(expertise_fit IS NULL OR expertise_fit BETWEEN 0 AND 1), -- topic-specific
     track_record_score REAL CHECK(track_record_score IS NULL OR track_record_score BETWEEN 0 AND 1), -- audited sample only
     sample_size INTEGER,
@@ -129,9 +129,9 @@ CREATE TABLE IF NOT EXISTS claim_assessments (
     rubric_version TEXT NOT NULL,
     evidence_strength INTEGER NOT NULL CHECK(evidence_strength BETWEEN 0 AND 100), -- ordinal; NOT probability
     source_quality INTEGER CHECK(source_quality IS NULL OR source_quality BETWEEN 0 AND 100), -- context-specific
-    corroboration INTEGER CHECK(corroboration IS NULL OR corroboration BETWEEN 0 AND 100)
-    context_integrity INTEGER CHECK(context_integrity IS NULL OR context_integrity BETWEEN 0 AND 100)
-    counterevidence INTEGER CHECK(counterevidence IS NULL OR counterevidence BETWEEN 0 AND 100)
+    corroboration INTEGER CHECK(corroboration IS NULL OR corroboration BETWEEN 0 AND 100),
+    context_integrity INTEGER CHECK(context_integrity IS NULL OR context_integrity BETWEEN 0 AND 100),
+    counterevidence INTEGER CHECK(counterevidence IS NULL OR counterevidence BETWEEN 0 AND 100),
     uncertainty INTEGER CHECK(uncertainty IS NULL OR uncertainty BETWEEN 0 AND 100)
     reviewer_type TEXT NOT NULL,              -- human | automated_triage | adjudicated
     reviewer_id TEXT,
