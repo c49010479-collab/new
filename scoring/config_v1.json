@@ -508,7 +508,10 @@
         {
           "label": "Unemployment rate (U-3)",
           "indicator_id": "IND-09",
-          "series_id": "bls_unemployment_rate"
+          "series_id": "bls_unemployment_rate",
+          "alt_series_ids": [
+            "fred_initial_claims"
+          ]
         },
         {
           "label": "Household 90+ day delinquency",
@@ -518,7 +521,10 @@
         {
           "label": "Business bankruptcies (12m)",
           "indicator_id": "IND-13",
-          "series_id": "uscourts_business_bankruptcies_12m"
+          "series_id": "uscourts_business_bankruptcies_12m",
+          "alt_series_ids": [
+            "census_bds_estab_exit_rate"
+          ]
         }
       ]
     },
@@ -531,7 +537,11 @@
         {
           "label": "Bank total deposits",
           "indicator_id": "IND-11",
-          "series_id": "fdic_total_deposits_tril"
+          "series_id": "fdic_total_deposits_tril",
+          "alt_series_ids": [
+            "fred_weekly_bank_deposits"
+          ],
+          "require_outflow": true
         },
         {
           "label": "Uninsured deposit share",
@@ -541,7 +551,8 @@
         {
           "label": "Bank failures (trailing 4Q)",
           "indicator_id": "IND-11",
-          "series_id": "fdic_failures_trailing_4q"
+          "series_id": "fdic_failures_trailing_4q",
+          "min_value_trigger": 1.0
         }
       ]
     },
@@ -648,7 +659,8 @@
         {
           "label": "Net interest % of receipts",
           "indicator_id": "IND-14",
-          "series_id": "treasury_interest_pct_receipts"
+          "series_id": "treasury_interest_pct_receipts",
+          "min_value_trigger": 12.0
         },
         {
           "label": "10-year Treasury yield",
@@ -658,7 +670,8 @@
         {
           "label": "Real GDP growth",
           "indicator_id": "SUP-05",
-          "series_id": "fred_real_gdp_growth"
+          "series_id": "fred_real_gdp_growth",
+          "max_value_trigger": 1.5
         }
       ]
     },
@@ -705,45 +718,53 @@
       "components": [
         {
           "series_id": "fdic_total_deposits_tril",
-          "weight": 0.25
+          "weight": 0.2
+        },
+        {
+          "series_id": "fred_weekly_bank_deposits",
+          "weight": 0.2
         },
         {
           "series_id": "fdic_uninsured_dep_share",
-          "weight": 0.35
-        },
-        {
-          "series_id": "fdic_failures_trailing_4q",
           "weight": 0.3
         },
         {
+          "series_id": "fdic_failures_trailing_4q",
+          "weight": 0.25
+        },
+        {
           "series_id": "fdic_core_dep_share",
-          "weight": 0.1
+          "weight": 0.05
         }
       ],
-      "reason": "Prevents nominal deposit growth from masking rising bank failures and uninsured deposit concentration"
+      "reason": "Blends quarterly & weekly deposit outflows, uninsured deposit flight/concentration, and trailing bank failures"
     },
     "IND-09": {
       "mode": "weighted_with_stress_floor",
-      "max_component_weight": 0.25,
+      "max_component_weight": 0.3,
       "components": [
         {
           "series_id": "bls_unemployment_rate",
-          "weight": 0.4
+          "weight": 0.3
+        },
+        {
+          "series_id": "fred_initial_claims",
+          "weight": 0.2
         },
         {
           "series_id": "bls_u6_underemployment",
-          "weight": 0.2
+          "weight": 0.15
         },
         {
           "series_id": "bls_real_hourly_earnings",
-          "weight": 0.2
+          "weight": 0.175
         },
         {
           "series_id": "fred_median_weekly_real_earnings",
-          "weight": 0.2
+          "weight": 0.175
         }
       ],
-      "reason": "Captures both employment slack and real wage purchasing-power erosion in one indicator score"
+      "reason": "Captures unemployment, weekly initial jobless claims shock, underemployment, and real wage erosion"
     },
     "IND-12": {
       "mode": "weighted_mean",
@@ -762,5 +783,22 @@
     }
   },
   "healthy_level_urgency_floor": 0.4,
-  "healthy_level_urgency_min_mult": 0.2
+  "healthy_level_urgency_min_mult": 0.2,
+  "extreme_level_stress_threshold": 0.75,
+  "outflow_stress_series": {
+    "fdic_total_deposits_tril": {
+      "yoy_full_stress_pct": -5.0,
+      "period_full_stress_pct": -2.5,
+      "growth_level_cap": 0.2,
+      "reason": "Nominal bank deposits grow with inflation; true liquidity stress is deposit contraction (outflows), not a low historical nominal level"
+    },
+    "fred_weekly_bank_deposits": {
+      "yoy_full_stress_pct": -5.0,
+      "period_full_stress_pct": -1.5,
+      "growth_level_cap": 0.2,
+      "reason": "Weekly commercial bank deposits capture rapid deposit flight (e.g. March 2023 SVB run) via contraction rate rather than nominal level"
+    }
+  },
+  "stale_high_freq_max_age_days": 180,
+  "stale_high_freq_severity_cap": 0.35
 }

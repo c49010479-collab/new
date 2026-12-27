@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "forecast_id": "fc_2026-12-27T03:35:49Z",
-  "snapshot_id": "snap_2026-12-27T03:35:48Z",
-  "generated_at": "2026-12-27T03:35:49Z",
+  "forecast_id": "fc_2026-12-27T03:41:12Z",
+  "snapshot_id": "snap_2026-12-27T03:41:06Z",
+  "generated_at": "2026-12-27T03:41:12Z",
   "generation_mode": "deterministic_fallback",
   "provider_meta": {
     "provider": "none",
@@ -12,7 +12,7 @@
   },
   "disclaimer": "Analytical monitoring output only. Scores reflect structural vulnerability and momentum, not probabilities of collapse.",
   "executive_summary": {
-    "text": "Across 15 priority indicators, 8 are currently deteriorating, with 0 warning patterns triggered and 5 on watch. Highest short-term urgency is Bank deposits and liquidity (IND-11, urgency 25.3). Highest structural severity is Interpersonal and racial trust (IND-01, severity 92.2). 4 event-scored indicators are awaiting an LLM rubric provider and are excluded from automated alarms.",
+    "text": "Across 15 priority indicators, 8 are currently deteriorating, with 0 warning patterns triggered and 5 on watch. Highest short-term urgency is Business failures and bankruptcies (IND-13, urgency 23.0). Highest structural severity is Interpersonal and racial trust (IND-01, severity 92.2). 4 event-scored indicators are awaiting an LLM rubric provider and are excluded from automated alarms.",
     "evidence_citation_ids": [
       "cit_01",
       "cit_02",
@@ -24,21 +24,1502 @@
     ]
   },
   "prior_forecast_review": {
-    "prior_forecast_id": "fc_2026-12-27T02:31:41Z",
+    "prior_forecast_id": "fc_2026-12-27T03:35:49Z",
     "summary": "Prior forecast signals resolved deterministically: 0 met, 0 not met, 16 pending.",
     "met_count": 0,
     "not_met_count": 0,
     "pending_count": 16
   },
+  "prior_forecast_resolution": {
+    "latest_resolution": {
+      "prior_forecast_id": "fc_2026-12-27T03:35:49Z",
+      "prior_generated_at": "2026-12-27T03:35:49Z",
+      "prior_snapshot_id": "snap_2026-12-27T03:35:48Z",
+      "prior_generation_mode": "deterministic_fallback",
+      "met_count": 0,
+      "not_met_count": 0,
+      "pending_count": 16,
+      "unobservable_count": 0,
+      "confirming_met": 0,
+      "falsifying_met": 0,
+      "signal_outcomes": [
+        {
+          "signal_id": "sig_st1_c1",
+          "scenario_id": "sc_st_01",
+          "kind": "confirming",
+          "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+          "status": "pending",
+          "observed_value": 4.0,
+          "observed_date": "2026-11-01",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-09",
+            "series_id": "bls_unemployment_rate",
+            "operator": ">=",
+            "target_value": 4.25,
+            "consecutive_periods": 2,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st1_c2",
+          "scenario_id": "sc_st_01",
+          "kind": "confirming",
+          "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+          "status": "pending",
+          "observed_value": 3.26,
+          "observed_date": "2026-09-30",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-10",
+            "series_id": "nyfed_delinq_all_90p",
+            "operator": ">=",
+            "target_value": 3.51,
+            "consecutive_periods": 2,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st1_c3",
+          "scenario_id": "sc_st_01",
+          "kind": "confirming",
+          "label": "US Courts Business Bankruptcy Filings (12-Month Total) reaches or exceeds 28406.7 filings",
+          "status": "pending",
+          "observed_value": 27054.0,
+          "observed_date": "2026-09-30",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-13",
+            "series_id": "uscourts_business_bankruptcies_12m",
+            "operator": ">=",
+            "target_value": 28406.7,
+            "consecutive_periods": 2,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st1_f1",
+          "scenario_id": "sc_st_01",
+          "kind": "falsifying",
+          "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+          "status": "pending",
+          "observed_value": 4.0,
+          "observed_date": "2026-11-01",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-09",
+            "series_id": "bls_unemployment_rate",
+            "operator": "<=",
+            "target_value": 3.75,
+            "consecutive_periods": 1,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st1_f2",
+          "scenario_id": "sc_st_01",
+          "kind": "falsifying",
+          "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+          "status": "pending",
+          "observed_value": 3.26,
+          "observed_date": "2026-09-30",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-10",
+            "series_id": "nyfed_delinq_all_90p",
+            "operator": "<=",
+            "target_value": 3.01,
+            "consecutive_periods": 1,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st1_f3",
+          "scenario_id": "sc_st_01",
+          "kind": "falsifying",
+          "label": "US Courts Business Bankruptcy Filings (12-Month Total) falls to or below 25701.3 filings",
+          "status": "pending",
+          "observed_value": 27054.0,
+          "observed_date": "2026-09-30",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-13",
+            "series_id": "uscourts_business_bankruptcies_12m",
+            "operator": "<=",
+            "target_value": 25701.3,
+            "consecutive_periods": 1,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st2_c1",
+          "scenario_id": "sc_st_02",
+          "kind": "confirming",
+          "label": "FDIC Aggregate Total Deposits falls to or below 20.01 USD Trillions",
+          "status": "pending",
+          "observed_value": 21.0603,
+          "observed_date": "2026-09-30",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-11",
+            "series_id": "fdic_total_deposits_tril",
+            "operator": "<=",
+            "target_value": 20.01,
+            "consecutive_periods": 2,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st2_pat_c",
+          "scenario_id": "sc_st_02",
+          "kind": "confirming",
+          "label": "Pattern pat_04 (Potential systemic banking crisis) escalates to triggered",
+          "status": "pending",
+          "observed_value": "watch",
+          "observed_date": "2026-12-27",
+          "predicate": {
+            "predicate_type": "pattern_transition",
+            "pattern_id": "pat_04",
+            "target_pattern_status": "triggered",
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st2_f1",
+          "scenario_id": "sc_st_02",
+          "kind": "falsifying",
+          "label": "FDIC Aggregate Total Deposits reaches or exceeds 22.11 USD Trillions",
+          "status": "pending",
+          "observed_value": 21.0603,
+          "observed_date": "2026-09-30",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-11",
+            "series_id": "fdic_total_deposits_tril",
+            "operator": ">=",
+            "target_value": 22.11,
+            "consecutive_periods": 1,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st2_pat_f",
+          "scenario_id": "sc_st_02",
+          "kind": "falsifying",
+          "label": "Pattern pat_04 (Potential systemic banking crisis) returns to inactive",
+          "status": "pending",
+          "observed_value": "watch",
+          "observed_date": "2026-12-27",
+          "predicate": {
+            "predicate_type": "pattern_transition",
+            "pattern_id": "pat_04",
+            "target_pattern_status": "inactive",
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st3_c1",
+          "scenario_id": "sc_mt_03",
+          "kind": "confirming",
+          "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) falls to or below 4.05 %",
+          "status": "pending",
+          "observed_value": 4.3,
+          "observed_date": "2026-07-01",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "SUP-05",
+            "series_id": "fred_real_gdp_growth",
+            "operator": "<=",
+            "target_value": 4.05,
+            "consecutive_periods": 2,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st3_c2",
+          "scenario_id": "sc_mt_03",
+          "kind": "confirming",
+          "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+          "status": "pending",
+          "observed_value": 4.0,
+          "observed_date": "2026-11-01",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-09",
+            "series_id": "bls_unemployment_rate",
+            "operator": ">=",
+            "target_value": 4.25,
+            "consecutive_periods": 2,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st3_c3",
+          "scenario_id": "sc_mt_03",
+          "kind": "confirming",
+          "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+          "status": "pending",
+          "observed_value": 3.26,
+          "observed_date": "2026-09-30",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-10",
+            "series_id": "nyfed_delinq_all_90p",
+            "operator": ">=",
+            "target_value": 3.51,
+            "consecutive_periods": 2,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st3_f1",
+          "scenario_id": "sc_mt_03",
+          "kind": "falsifying",
+          "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) reaches or exceeds 4.55 %",
+          "status": "pending",
+          "observed_value": 4.3,
+          "observed_date": "2026-07-01",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "SUP-05",
+            "series_id": "fred_real_gdp_growth",
+            "operator": ">=",
+            "target_value": 4.55,
+            "consecutive_periods": 1,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st3_f2",
+          "scenario_id": "sc_mt_03",
+          "kind": "falsifying",
+          "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+          "status": "pending",
+          "observed_value": 4.0,
+          "observed_date": "2026-11-01",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-09",
+            "series_id": "bls_unemployment_rate",
+            "operator": "<=",
+            "target_value": 3.75,
+            "consecutive_periods": 1,
+            "due_by_date": "2027-03-27"
+          }
+        },
+        {
+          "signal_id": "sig_st3_f3",
+          "scenario_id": "sc_mt_03",
+          "kind": "falsifying",
+          "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+          "status": "pending",
+          "observed_value": 3.26,
+          "observed_date": "2026-09-30",
+          "predicate": {
+            "predicate_type": "quant_threshold",
+            "indicator_id": "IND-10",
+            "series_id": "nyfed_delinq_all_90p",
+            "operator": "<=",
+            "target_value": 3.01,
+            "consecutive_periods": 1,
+            "due_by_date": "2027-03-27"
+          }
+        }
+      ]
+    },
+    "history": [
+      {
+        "prior_forecast_id": "fc_2026-12-27T03:35:49Z",
+        "prior_generated_at": "2026-12-27T03:35:49Z",
+        "prior_snapshot_id": "snap_2026-12-27T03:35:48Z",
+        "prior_generation_mode": "deterministic_fallback",
+        "met_count": 0,
+        "not_met_count": 0,
+        "pending_count": 16,
+        "unobservable_count": 0,
+        "confirming_met": 0,
+        "falsifying_met": 0,
+        "signal_outcomes": [
+          {
+            "signal_id": "sig_st1_c1",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": ">=",
+              "target_value": 4.25,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_c2",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": ">=",
+              "target_value": 3.51,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_c3",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "US Courts Business Bankruptcy Filings (12-Month Total) reaches or exceeds 28406.7 filings",
+            "status": "pending",
+            "observed_value": 27054.0,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-13",
+              "series_id": "uscourts_business_bankruptcies_12m",
+              "operator": ">=",
+              "target_value": 28406.7,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f1",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": "<=",
+              "target_value": 3.75,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f2",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": "<=",
+              "target_value": 3.01,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f3",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "US Courts Business Bankruptcy Filings (12-Month Total) falls to or below 25701.3 filings",
+            "status": "pending",
+            "observed_value": 27054.0,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-13",
+              "series_id": "uscourts_business_bankruptcies_12m",
+              "operator": "<=",
+              "target_value": 25701.3,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_c1",
+            "scenario_id": "sc_st_02",
+            "kind": "confirming",
+            "label": "FDIC Aggregate Total Deposits falls to or below 20.01 USD Trillions",
+            "status": "pending",
+            "observed_value": 21.0603,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-11",
+              "series_id": "fdic_total_deposits_tril",
+              "operator": "<=",
+              "target_value": 20.01,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_pat_c",
+            "scenario_id": "sc_st_02",
+            "kind": "confirming",
+            "label": "Pattern pat_04 (Potential systemic banking crisis) escalates to triggered",
+            "status": "pending",
+            "observed_value": "watch",
+            "observed_date": "2026-12-27",
+            "predicate": {
+              "predicate_type": "pattern_transition",
+              "pattern_id": "pat_04",
+              "target_pattern_status": "triggered",
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_f1",
+            "scenario_id": "sc_st_02",
+            "kind": "falsifying",
+            "label": "FDIC Aggregate Total Deposits reaches or exceeds 22.11 USD Trillions",
+            "status": "pending",
+            "observed_value": 21.0603,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-11",
+              "series_id": "fdic_total_deposits_tril",
+              "operator": ">=",
+              "target_value": 22.11,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_pat_f",
+            "scenario_id": "sc_st_02",
+            "kind": "falsifying",
+            "label": "Pattern pat_04 (Potential systemic banking crisis) returns to inactive",
+            "status": "pending",
+            "observed_value": "watch",
+            "observed_date": "2026-12-27",
+            "predicate": {
+              "predicate_type": "pattern_transition",
+              "pattern_id": "pat_04",
+              "target_pattern_status": "inactive",
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c1",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) falls to or below 4.05 %",
+            "status": "pending",
+            "observed_value": 4.3,
+            "observed_date": "2026-07-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "SUP-05",
+              "series_id": "fred_real_gdp_growth",
+              "operator": "<=",
+              "target_value": 4.05,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c2",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": ">=",
+              "target_value": 4.25,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c3",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": ">=",
+              "target_value": 3.51,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f1",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) reaches or exceeds 4.55 %",
+            "status": "pending",
+            "observed_value": 4.3,
+            "observed_date": "2026-07-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "SUP-05",
+              "series_id": "fred_real_gdp_growth",
+              "operator": ">=",
+              "target_value": 4.55,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f2",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": "<=",
+              "target_value": 3.75,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f3",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": "<=",
+              "target_value": 3.01,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          }
+        ]
+      },
+      {
+        "prior_forecast_id": "fc_2026-12-27T02:31:41Z",
+        "prior_generated_at": "2026-12-27T02:31:41Z",
+        "prior_snapshot_id": "snap_2026-12-27T02:31:26Z",
+        "prior_generation_mode": "deterministic_fallback",
+        "met_count": 0,
+        "not_met_count": 0,
+        "pending_count": 16,
+        "unobservable_count": 0,
+        "confirming_met": 0,
+        "falsifying_met": 0,
+        "signal_outcomes": [
+          {
+            "signal_id": "sig_st1_c1",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": ">=",
+              "target_value": 4.25,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_c2",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": ">=",
+              "target_value": 3.51,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_c3",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "US Courts Business Bankruptcy Filings (12-Month Total) reaches or exceeds 28406.7 filings",
+            "status": "pending",
+            "observed_value": 27054.0,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-13",
+              "series_id": "uscourts_business_bankruptcies_12m",
+              "operator": ">=",
+              "target_value": 28406.7,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f1",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": "<=",
+              "target_value": 3.75,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f2",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": "<=",
+              "target_value": 3.01,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f3",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "US Courts Business Bankruptcy Filings (12-Month Total) falls to or below 25701.3 filings",
+            "status": "pending",
+            "observed_value": 27054.0,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-13",
+              "series_id": "uscourts_business_bankruptcies_12m",
+              "operator": "<=",
+              "target_value": 25701.3,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_c1",
+            "scenario_id": "sc_st_02",
+            "kind": "confirming",
+            "label": "FDIC Aggregate Total Deposits falls to or below 20.01 USD Trillions",
+            "status": "pending",
+            "observed_value": 21.0603,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-11",
+              "series_id": "fdic_total_deposits_tril",
+              "operator": "<=",
+              "target_value": 20.01,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_pat_c",
+            "scenario_id": "sc_st_02",
+            "kind": "confirming",
+            "label": "Pattern pat_04 (Potential systemic banking crisis) escalates to triggered",
+            "status": "pending",
+            "observed_value": "watch",
+            "observed_date": "2026-12-27",
+            "predicate": {
+              "predicate_type": "pattern_transition",
+              "pattern_id": "pat_04",
+              "target_pattern_status": "triggered",
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_f1",
+            "scenario_id": "sc_st_02",
+            "kind": "falsifying",
+            "label": "FDIC Aggregate Total Deposits reaches or exceeds 22.11 USD Trillions",
+            "status": "pending",
+            "observed_value": 21.0603,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-11",
+              "series_id": "fdic_total_deposits_tril",
+              "operator": ">=",
+              "target_value": 22.11,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_pat_f",
+            "scenario_id": "sc_st_02",
+            "kind": "falsifying",
+            "label": "Pattern pat_04 (Potential systemic banking crisis) returns to inactive",
+            "status": "pending",
+            "observed_value": "watch",
+            "observed_date": "2026-12-27",
+            "predicate": {
+              "predicate_type": "pattern_transition",
+              "pattern_id": "pat_04",
+              "target_pattern_status": "inactive",
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c1",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) falls to or below 4.05 %",
+            "status": "pending",
+            "observed_value": 4.3,
+            "observed_date": "2026-07-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "SUP-05",
+              "series_id": "fred_real_gdp_growth",
+              "operator": "<=",
+              "target_value": 4.05,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c2",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": ">=",
+              "target_value": 4.25,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c3",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": ">=",
+              "target_value": 3.51,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f1",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) reaches or exceeds 4.55 %",
+            "status": "pending",
+            "observed_value": 4.3,
+            "observed_date": "2026-07-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "SUP-05",
+              "series_id": "fred_real_gdp_growth",
+              "operator": ">=",
+              "target_value": 4.55,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f2",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": "<=",
+              "target_value": 3.75,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f3",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": "<=",
+              "target_value": 3.01,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          }
+        ]
+      },
+      {
+        "prior_forecast_id": "fc_2026-12-27T02:14:41Z",
+        "prior_generated_at": "2026-12-27T02:14:41Z",
+        "prior_snapshot_id": "snap_2026-12-27T02:14:41Z",
+        "prior_generation_mode": "deterministic_fallback",
+        "met_count": 0,
+        "not_met_count": 0,
+        "pending_count": 16,
+        "unobservable_count": 0,
+        "confirming_met": 0,
+        "falsifying_met": 0,
+        "signal_outcomes": [
+          {
+            "signal_id": "sig_st1_c1",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": ">=",
+              "target_value": 4.25,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_c2",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": ">=",
+              "target_value": 3.51,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_c3",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "US Courts Business Bankruptcy Filings (12-Month Total) reaches or exceeds 28406.7 filings",
+            "status": "pending",
+            "observed_value": 27054.0,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-13",
+              "series_id": "uscourts_business_bankruptcies_12m",
+              "operator": ">=",
+              "target_value": 28406.7,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f1",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": "<=",
+              "target_value": 3.75,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f2",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": "<=",
+              "target_value": 3.01,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f3",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "US Courts Business Bankruptcy Filings (12-Month Total) falls to or below 25701.3 filings",
+            "status": "pending",
+            "observed_value": 27054.0,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-13",
+              "series_id": "uscourts_business_bankruptcies_12m",
+              "operator": "<=",
+              "target_value": 25701.3,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_c1",
+            "scenario_id": "sc_st_02",
+            "kind": "confirming",
+            "label": "FDIC Aggregate Total Deposits falls to or below 20.01 USD Trillions",
+            "status": "pending",
+            "observed_value": 21.0603,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-11",
+              "series_id": "fdic_total_deposits_tril",
+              "operator": "<=",
+              "target_value": 20.01,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_pat_c",
+            "scenario_id": "sc_st_02",
+            "kind": "confirming",
+            "label": "Pattern pat_04 (Potential systemic banking crisis) escalates to triggered",
+            "status": "pending",
+            "observed_value": "watch",
+            "observed_date": "2026-12-27",
+            "predicate": {
+              "predicate_type": "pattern_transition",
+              "pattern_id": "pat_04",
+              "target_pattern_status": "triggered",
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_f1",
+            "scenario_id": "sc_st_02",
+            "kind": "falsifying",
+            "label": "FDIC Aggregate Total Deposits reaches or exceeds 22.11 USD Trillions",
+            "status": "pending",
+            "observed_value": 21.0603,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-11",
+              "series_id": "fdic_total_deposits_tril",
+              "operator": ">=",
+              "target_value": 22.11,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_pat_f",
+            "scenario_id": "sc_st_02",
+            "kind": "falsifying",
+            "label": "Pattern pat_04 (Potential systemic banking crisis) returns to inactive",
+            "status": "pending",
+            "observed_value": "watch",
+            "observed_date": "2026-12-27",
+            "predicate": {
+              "predicate_type": "pattern_transition",
+              "pattern_id": "pat_04",
+              "target_pattern_status": "inactive",
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c1",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) falls to or below 4.05 %",
+            "status": "pending",
+            "observed_value": 4.3,
+            "observed_date": "2026-07-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "SUP-05",
+              "series_id": "fred_real_gdp_growth",
+              "operator": "<=",
+              "target_value": 4.05,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c2",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": ">=",
+              "target_value": 4.25,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c3",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": ">=",
+              "target_value": 3.51,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f1",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) reaches or exceeds 4.55 %",
+            "status": "pending",
+            "observed_value": 4.3,
+            "observed_date": "2026-07-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "SUP-05",
+              "series_id": "fred_real_gdp_growth",
+              "operator": ">=",
+              "target_value": 4.55,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f2",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": "<=",
+              "target_value": 3.75,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f3",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": "<=",
+              "target_value": 3.01,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          }
+        ]
+      },
+      {
+        "prior_forecast_id": "fc_2026-12-27T02:06:26Z",
+        "prior_generated_at": "2026-12-27T02:06:26Z",
+        "prior_snapshot_id": "snap_2026-12-27T02:06:03Z",
+        "prior_generation_mode": "deterministic_fallback",
+        "met_count": 0,
+        "not_met_count": 0,
+        "pending_count": 16,
+        "unobservable_count": 0,
+        "confirming_met": 0,
+        "falsifying_met": 0,
+        "signal_outcomes": [
+          {
+            "signal_id": "sig_st1_c1",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": ">=",
+              "target_value": 4.25,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_c2",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": ">=",
+              "target_value": 3.51,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_c3",
+            "scenario_id": "sc_st_01",
+            "kind": "confirming",
+            "label": "US Courts Business Bankruptcy Filings (12-Month Total) reaches or exceeds 28406.7 filings",
+            "status": "pending",
+            "observed_value": 27054.0,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-13",
+              "series_id": "uscourts_business_bankruptcies_12m",
+              "operator": ">=",
+              "target_value": 28406.7,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f1",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+            "status": "pending",
+            "observed_value": 4.0,
+            "observed_date": "2026-11-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-09",
+              "series_id": "bls_unemployment_rate",
+              "operator": "<=",
+              "target_value": 3.75,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f2",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+            "status": "pending",
+            "observed_value": 3.26,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-10",
+              "series_id": "nyfed_delinq_all_90p",
+              "operator": "<=",
+              "target_value": 3.01,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st1_f3",
+            "scenario_id": "sc_st_01",
+            "kind": "falsifying",
+            "label": "US Courts Business Bankruptcy Filings (12-Month Total) falls to or below 25701.3 filings",
+            "status": "pending",
+            "observed_value": 27054.0,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-13",
+              "series_id": "uscourts_business_bankruptcies_12m",
+              "operator": "<=",
+              "target_value": 25701.3,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_c1",
+            "scenario_id": "sc_st_02",
+            "kind": "confirming",
+            "label": "FDIC Aggregate Total Deposits falls to or below 20.01 USD Trillions",
+            "status": "pending",
+            "observed_value": 21.0603,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-11",
+              "series_id": "fdic_total_deposits_tril",
+              "operator": "<=",
+              "target_value": 20.01,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_pat_c",
+            "scenario_id": "sc_st_02",
+            "kind": "confirming",
+            "label": "Pattern pat_04 (Potential systemic banking crisis) escalates to triggered",
+            "status": "pending",
+            "observed_value": "watch",
+            "observed_date": "2026-12-27",
+            "predicate": {
+              "predicate_type": "pattern_transition",
+              "pattern_id": "pat_04",
+              "target_pattern_status": "triggered",
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_f1",
+            "scenario_id": "sc_st_02",
+            "kind": "falsifying",
+            "label": "FDIC Aggregate Total Deposits reaches or exceeds 22.11 USD Trillions",
+            "status": "pending",
+            "observed_value": 21.0603,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-11",
+              "series_id": "fdic_total_deposits_tril",
+              "operator": ">=",
+              "target_value": 22.11,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st2_pat_f",
+            "scenario_id": "sc_st_02",
+            "kind": "falsifying",
+            "label": "Pattern pat_04 (Potential systemic banking crisis) returns to inactive",
+            "status": "pending",
+            "observed_value": "watch",
+            "observed_date": "2026-12-27",
+            "predicate": {
+              "predicate_type": "pattern_transition",
+              "pattern_id": "pat_04",
+              "target_pattern_status": "inactive",
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c1",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "Federal Net Interest as % of Total Receipts (FY) reaches or exceeds 20.43 %",
+            "status": "pending",
+            "observed_value": 19.46,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-14",
+              "series_id": "treasury_interest_pct_receipts",
+              "operator": ">=",
+              "target_value": 20.43,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_c2",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) falls to or below 4.05 %",
+            "status": "pending",
+            "observed_value": 4.3,
+            "observed_date": "2026-07-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "SUP-05",
+              "series_id": "fred_real_gdp_growth",
+              "operator": "<=",
+              "target_value": 4.05,
+              "consecutive_periods": 2,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_pat_c",
+            "scenario_id": "sc_mt_03",
+            "kind": "confirming",
+            "label": "Pattern pat_09 (Fiscal sustainability concerns) escalates to triggered",
+            "status": "pending",
+            "observed_value": "watch",
+            "observed_date": "2026-12-27",
+            "predicate": {
+              "predicate_type": "pattern_transition",
+              "pattern_id": "pat_09",
+              "target_pattern_status": "triggered",
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f1",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "Federal Net Interest as % of Total Receipts (FY) falls to or below 18.49 %",
+            "status": "pending",
+            "observed_value": 19.46,
+            "observed_date": "2026-09-30",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "IND-14",
+              "series_id": "treasury_interest_pct_receipts",
+              "operator": "<=",
+              "target_value": 18.49,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_f2",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) reaches or exceeds 4.55 %",
+            "status": "pending",
+            "observed_value": 4.3,
+            "observed_date": "2026-07-01",
+            "predicate": {
+              "predicate_type": "quant_threshold",
+              "indicator_id": "SUP-05",
+              "series_id": "fred_real_gdp_growth",
+              "operator": ">=",
+              "target_value": 4.55,
+              "consecutive_periods": 1,
+              "due_by_date": "2027-03-27"
+            }
+          },
+          {
+            "signal_id": "sig_st3_pat_f",
+            "scenario_id": "sc_mt_03",
+            "kind": "falsifying",
+            "label": "Pattern pat_09 (Fiscal sustainability concerns) returns to inactive",
+            "status": "pending",
+            "observed_value": "watch",
+            "observed_date": "2026-12-27",
+            "predicate": {
+              "predicate_type": "pattern_transition",
+              "pattern_id": "pat_09",
+              "target_pattern_status": "inactive",
+              "due_by_date": "2027-03-27"
+            }
+          }
+        ]
+      }
+    ],
+    "cumulative": {
+      "runs_evaluated": 4,
+      "total_signals": 64,
+      "met_count": 0,
+      "not_met_count": 0,
+      "pending_count": 64,
+      "unobservable_count": 0,
+      "confirming_met": 0,
+      "falsifying_met": 0
+    }
+  },
   "watch_priorities": {
     "realtime_emergency": [
-      {
-        "indicator_id": "IND-11",
-        "name": "Bank deposits and liquidity",
-        "urgency_score": 25.3,
-        "direction": "deteriorating",
-        "reason": "Direction is deteriorating with urgency 25.3/100."
-      },
       {
         "indicator_id": "IND-13",
         "name": "Business failures and bankruptcies",
@@ -52,6 +1533,13 @@
         "urgency_score": 22.2,
         "direction": "deteriorating",
         "reason": "Direction is deteriorating with urgency 22.2/100."
+      },
+      {
+        "indicator_id": "IND-10",
+        "name": "Household debt delinquency",
+        "urgency_score": 21.6,
+        "direction": "deteriorating",
+        "reason": "Direction is deteriorating with urgency 21.6/100."
       }
     ],
     "long_term_deterioration": [
@@ -90,8 +1578,16 @@
         "final_band": "moderate",
         "capped": false,
         "cap_reasons": [
-          "IND-13 carries Layer 1/2 confidence_cap=moderate"
-        ]
+          "IND-13 carries Layer 1/2 confidence_cap=moderate",
+          "IND-13 measurement_confidence is medium (74/100: 3 obs · thin history)"
+        ],
+        "measurement_confidence_summary": {
+          "min_level": "medium",
+          "min_score": 74.0,
+          "low_count": 0,
+          "medium_count": 1,
+          "high_count": 2
+        }
       },
       "depends_on_indicators": [
         "IND-09",
@@ -202,7 +1698,14 @@
         "capped": true,
         "cap_reasons": [
           "Deterministic fallback with sparse or conflicting signals"
-        ]
+        ],
+        "measurement_confidence_summary": {
+          "min_level": "high",
+          "min_score": 92.0,
+          "low_count": 0,
+          "medium_count": 0,
+          "high_count": 1
+        }
       },
       "depends_on_indicators": [
         "IND-11"
@@ -278,7 +1781,14 @@
         "cap_reasons": [
           "Dependent indicators show conflicting directions (improving and deteriorating)",
           "Deterministic fallback with sparse or conflicting signals"
-        ]
+        ],
+        "measurement_confidence_summary": {
+          "min_level": "high",
+          "min_score": 92.0,
+          "low_count": 0,
+          "medium_count": 0,
+          "high_count": 3
+        }
       },
       "depends_on_indicators": [
         "SUP-05",
@@ -464,9 +1974,9 @@
     {
       "citation_id": "cit_06",
       "ref_type": "score",
-      "indicator_id": "IND-11",
+      "indicator_id": "IND-13",
       "score_name": "urgency",
-      "value": 25.3
+      "value": 23.0
     },
     {
       "citation_id": "cit_07",

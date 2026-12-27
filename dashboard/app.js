@@ -8,10 +8,17 @@
     indicators: [],
     patterns: [],
     excerpts: [],
-    activeScoreDrawer: null, // 'severity' | 'systemic_risk' | 'urgency' | null
-    patternFilter: "active", // 'active' | 'all'
-    scenarioHorizon: "all",  // 'all' | 'short_term_1_3m' | 'medium_term_3_12m'
-    watchlistScope: "priority15", // 'priority15' | 'all'
+    timeline: null,
+    timelineCheckpoints: [],
+    timelineAnnotations: [],
+    timelineRange: "2016",
+    timelineIndex: null,
+    layout: "monitor",
+    inspectorOpen: false,
+    activeScoreDrawer: null,
+    patternFilter: "active",
+    scenarioHorizon: "all",
+    watchlistScope: "priority15",
     search: "",
     tier: "all",
     direction: "all",
@@ -21,6 +28,7 @@
   };
 
   const SERIES_COLORS = ["#1d4ed8", "#0f766e", "#b45309"];
+  const SCORE_COLORS = { severity: "#1d4ed8", systemic_risk: "#0f766e", urgency: "#b45309" };
 
   function esc(str) {
     if (str === null || str === undefined) return "";
@@ -50,6 +58,26 @@
     const n = Number(v);
     const sign = n > 0 ? "+" : "";
     return `${sign}${n.toFixed(1)}%`;
+  }
+
+  function fmtScore(v) {
+    if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+    return Number(v).toFixed(1);
+  }
+
+  function fmtDelta(curr, prev) {
+    if (curr === null || curr === undefined || prev === null || prev === undefined) return "—";
+    const d = Number(curr) - Number(prev);
+    if (Number.isNaN(d)) return "—";
+    if (Math.abs(d) < 0.05) return "0.0";
+    return `${d > 0 ? "+" : ""}${d.toFixed(1)}`;
+  }
+
+  function deltaClass(curr, prev) {
+    if (curr === null || curr === undefined || prev === null || prev === undefined) return "delta-flat";
+    const d = Number(curr) - Number(prev);
+    if (Math.abs(d) < 0.05) return "delta-flat";
+    return d > 0 ? "delta-up" : "delta-down";
   }
 
   function fmtLocalTime(iso) {
@@ -178,6 +206,79 @@
     return null;
   }
 
+  function scoreValue(raw) {
+    if (raw === null || raw === undefined) return null;
+    if (typeof raw === "object") return raw.value ?? null;
+    const n = Number(raw);
+    return Number.isNaN(n) ? null : n;
+  }
+
+  function checkpointDate(cp) {
+    return (cp && (cp.as_of_date || cp.date)) || "";
+  }
+
+  function checkpointScore(cp, key) {
+    if (!cp) return null;
+    const nested = cp.headline ? scoreValue(cp.headline[key]) : null;
+    if (nested !== null && nested !== undefined) return nested;
+    return scoreValue(cp[key]);
+  }
+
+  function coverageCount(cp) {
+    const cov = cp && cp.coverage;
+    if (cov === null || cov === undefined) return null;
+    if (typeof cov === "number") return cov;
+    return cov.scored ?? cov.priority_15_scored_ok ?? null;
+  }
+
+  function normalizeCheckpoint(cp) {
+    const date = checkpointDate(cp);
+    const headline = {
+      severity: checkpointScore(cp, "severity"),
+      systemic_risk: checkpointScore(cp, "systemic_risk"),
+      urgency: checkpointScore(cp, "urgency")
+    };
+    return {
+      ...cp,
+      as_of_date: date,
+      date,
+      headline,
+      severity: headline.severity,
+      systemic_risk: headline.systemic_risk,
+      urgency: headline.urgency,
+      patterns_triggered: cp.patterns_triggered || [],
+      patterns_watch_any: cp.patterns_watch_any || [],
+      key_indicators: cp.key_indicators || {}
+    };
+  }
+
+  function normalizeAnnotation(raw) {
+    if (!raw) return null;
+    if (typeof raw === "string") return { date: "", label: raw };
+    const date = raw.date || raw.as_of_date || raw.at || "";
+    const label = raw.label || raw.title || raw.text || raw.name || raw.note || date;
+    if (!date && !label) return null;
+    return { date, label, kind: raw.kind || "", detail: raw.detail || "" };
+  }
+
+  function normalizeTimeline(raw) {
+    if (!raw) return { source: null, generated_at: null, checkpoints: [], annotations: [] };
+    const rows = Array.isArray(raw) ? raw : (raw.checkpoints || raw.history || []);
+    const checkpoints = rows
+      .filter((cp) => cp && (cp.as_of_date || cp.date))
+      .map(normalizeCheckpoint)
+      .sort((a, b) => String(a.as_of_date).localeCompare(String(b.as_of_date)));
+    const annotations = (Array.isArray(raw) ? [] : (raw.annotations || []))
+      .map(normalizeAnnotation)
+      .filter(Boolean);
+    return {
+      source: Array.isArray(raw) ? null : (raw.source || null),
+      generated_at: Array.isArray(raw) ? null : (raw.generated_at || null),
+      checkpoints,
+      annotations
+    };
+  }
+
   function normalizeData(raw) {
     const snapshot = raw.snapshot || raw;
     const forecast = raw.forecast || null;
@@ -288,6 +389,90 @@
     </svg>`;
   }
 
+  function usesDrawer() {
+    return state.layout === "brief" || window.innerWidth < 1024;
+  }
+
+  function liveAsOfDate() {
+    const iso = state.snapshot && state.snapshot.generated_at;
+    return iso ? String(iso).slice(0, 10) : "";
+  }
+
+  function visibleCheckpoints() {
+    const rows = state.timelineCheckpoints || [];
+    if (state.timelineRange === "all") return rows;
+    return rows.filter((cp) => checkpointDate(cp) >= "2016-01-01");
+  }
+
+  function precedingCheckpoint() {
+    const rows = state.timelineCheckpoints || [];
+    if (!rows.length) return null;
+    const liveDate = liveAsOfDate();
+    for (let i = rows.length - 1; i >= 0; i -= 1) {
+      const d = checkpointDate(rows[i]);
+      if (!liveDate || d !== liveDate) return rows[i];
+    }
+    return rows.length >= 2 ? rows[rows.length - 2] : null;
+  }
+
+  function patternName(num) {
+    const found = state.patterns.find((p) => Number(p.pattern_number) === Number(num));
+    return found ? `P${num} ${found.name}` : `P${num}`;
+  }
+
+  function livePatternSets() {
+    const triggered = [];
+    const watch = [];
+    for (const p of state.patterns) {
+      const n = p.pattern_number;
+      if (p.status === "triggered") triggered.push(n);
+      if (p.status && p.status !== "inactive") watch.push(n);
+    }
+    return { triggered, watch };
+  }
+
+  function miniBar(lbl, v) {
+    const w = v === null || v === undefined ? 0 : Math.max(0, Math.min(100, Number(v)));
+    return `<div class="mini-bar-row"><span>${lbl}</span><div class="mini-track"><div class="mini-fill" style="width:${w}%"></div></div><span>${v === null || v === undefined ? "—" : Math.round(v)}</span></div>`;
+  }
+
+  function indicatorBadges(i) {
+    return [
+      dirPill(i.direction, i.accelerating),
+      `<span class="pill ${relPillClass(i.reliability)}">${esc(relLabel(i.reliability))}</span>`,
+      i.is_stale ? `<span class="pill pill-warn">Stale</span>` : "",
+      i.reporting_status === "reporting_change" ? `<span class="pill pill-warn">Reporting shift</span>` : ""
+    ].filter(Boolean).join(" ");
+  }
+
+  function filteredWatchlist() {
+    const base = state.watchlistScope === "priority15"
+      ? state.indicators.filter((i) => i.is_priority_15)
+      : state.indicators;
+    const q = state.search.trim().toLowerCase();
+    let filtered = base.filter((i) => {
+      if (state.tier !== "all" && String(i.tier) !== state.tier) return false;
+      if (state.direction !== "all" && i.direction !== state.direction) return false;
+      if (state.quality === "stale" && !i.is_stale) return false;
+      if (state.quality === "low" && i.reliability !== "low") return false;
+      if (state.quality === "awaiting" && i.data_status !== "awaiting_llm_rubric") return false;
+      if (q) {
+        const hay = `${i.name} ${i.indicator_id} ${i.category} ${i.sub_series.map((s) => s.series_id).join(" ")}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    return { base, filtered };
+  }
+
+  function selectItem(type, id, openDrawer) {
+    state.selected = { type, id };
+    renderWatchlist();
+    renderPatterns();
+    renderBrief();
+    renderInspector(Boolean(openDrawer));
+  }
+
   function renderHeader() {
     const metaEl = document.getElementById("header-meta");
     const discEl = document.getElementById("disclaimer-bar");
@@ -312,6 +497,7 @@
   }
 
   function getSystemScoreSummary(key) {
+    if (!state.snapshot) return { value: null, contributors: [] };
     const ss = state.snapshot.summary_scores || state.snapshot.system_scores;
     if (ss && ss[key] !== undefined) {
       const obj = ss[key];
@@ -341,9 +527,10 @@
     return "low";
   }
 
-  function renderScores() {
-    const grid = document.getElementById("score-cards-grid");
-    const drawer = document.getElementById("score-drawer");
+  function renderScoreBlock(gridId, drawerId) {
+    const grid = document.getElementById(gridId);
+    const drawer = document.getElementById(drawerId);
+    if (!grid || !drawer) return;
 
     const defs = [
       { key: "severity", label: "Severity", sub: "Damage of current state (stress-scaled)" },
@@ -402,7 +589,7 @@
 
     let html = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
       <strong>${esc(activeDef.label)} · Component &amp; Domain Breakdown</strong>
-      <button type="button" class="seg-btn active" id="close-score-drawer">Close</button>
+      <button type="button" class="seg-btn active close-score-drawer">Close</button>
     </div>`;
 
     if (domainScores) {
@@ -422,13 +609,220 @@
     }
 
     drawer.innerHTML = html;
-    const closeBtn = document.getElementById("close-score-drawer");
-    if (closeBtn) closeBtn.addEventListener("click", () => { state.activeScoreDrawer = null; renderScores(); });
+    drawer.querySelectorAll(".close-score-drawer").forEach((btn) => {
+      btn.addEventListener("click", () => { state.activeScoreDrawer = null; renderScores(); });
+    });
+  }
+
+  function renderScores() {
+    renderScoreBlock("score-cards-grid", "score-drawer");
+    renderScoreBlock("brief-score-cards-grid", "brief-score-drawer");
+  }
+
+  function renderWhatChanged() {
+    const el = document.getElementById("what-changed");
+    if (!el) return;
+    const checkpoints = state.timelineCheckpoints || [];
+    if (checkpoints.length < 2) {
+      el.innerHTML = `<h2>What Changed</h2><div class="notice-box">Timeline history has fewer than 2 checkpoints, so score deltas are not shown yet.</div>`;
+      return;
+    }
+
+    const prior = precedingCheckpoint();
+    if (!prior) {
+      el.innerHTML = `<h2>What Changed</h2><div class="notice-box">No earlier checkpoint with a different date is available for comparison.</div>`;
+      return;
+    }
+
+    const live = {
+      severity: getSystemScoreSummary("severity").value,
+      systemic_risk: getSystemScoreSummary("systemic_risk").value,
+      urgency: getSystemScoreSummary("urgency").value
+    };
+    const chips = [
+      ["Severity", "severity"],
+      ["Systemic Risk", "systemic_risk"],
+      ["Urgency", "urgency"]
+    ].map(([label, key]) => {
+      const delta = fmtDelta(live[key], checkpointScore(prior, key));
+      return `<div class="delta-chip">
+        <div class="kv-label">${esc(label)}</div>
+        <div class="kv-val ${deltaClass(live[key], checkpointScore(prior, key))}">${esc(delta)}</div>
+        <div class="ind-sub">${esc(fmtScore(checkpointScore(prior, key)))} → ${esc(fmtScore(live[key]))}</div>
+      </div>`;
+    }).join("");
+
+    const liveSets = livePatternSets();
+    const priorTrig = new Set((prior.patterns_triggered || []).map(Number));
+    const priorWatch = new Set((prior.patterns_watch_any || []).map(Number));
+    const newTrig = liveSets.triggered.filter((n) => !priorTrig.has(Number(n)));
+    const newWatch = liveSets.watch.filter((n) => !priorWatch.has(Number(n)) && !liveSets.triggered.includes(n));
+    const fresh = state.indicators.filter((i) => !i.is_stale).length;
+    const stale = state.indicators.filter((i) => i.is_stale).length;
+
+    const patternBits = [];
+    if (newTrig.length) patternBits.push(`Newly triggered: ${newTrig.map(patternName).join(", ")}`);
+    if (newWatch.length) patternBits.push(`Newly on watch: ${newWatch.map(patternName).join(", ")}`);
+    if (!patternBits.length) patternBits.push("No newly triggered or watch patterns versus the prior checkpoint.");
+
+    el.innerHTML = `
+      <h2>What Changed</h2>
+      <div class="subtle-note">Live snapshot versus checkpoint ${esc(checkpointDate(prior))}. Scores stay separate; deltas are not a combined index.</div>
+      <div class="what-changed-grid" style="margin-top:8px;">${chips}</div>
+      <div class="what-changed-note">${esc(patternBits.join(" · "))}</div>
+      <div class="what-changed-note">${fresh} fresh indicators · ${stale} stale indicators</div>`;
+  }
+
+  function timelineX(date, minT, spanT, padL, plotW) {
+    const ts = Date.parse(date);
+    if (Number.isNaN(ts)) return null;
+    return padL + ((ts - minT) / spanT) * plotW;
+  }
+
+  function renderTimeline() {
+    const chartEl = document.getElementById("timeline-chart");
+    const readout = document.getElementById("timeline-readout");
+    const slider = document.getElementById("timeline-slider");
+    const badge = document.getElementById("timeline-mode-badge");
+    if (!chartEl || !readout || !slider || !badge) return;
+
+    const rows = visibleCheckpoints();
+    const isLive = state.timelineIndex === null;
+    badge.textContent = isLive ? "Live" : "Historical checkpoint";
+    badge.className = isLive ? "pill pill-accent" : "pill pill-warn";
+
+    if (!rows.length) {
+      chartEl.innerHTML = `<div class="notice-box">No historical checkpoints are available for this range.</div>`;
+      readout.innerHTML = "";
+      slider.max = "0";
+      slider.value = "0";
+      return;
+    }
+
+    slider.min = "0";
+    slider.max = String(rows.length - 1);
+    const idx = isLive ? rows.length - 1 : Math.max(0, Math.min(rows.length - 1, state.timelineIndex));
+    slider.value = String(idx);
+    const selected = isLive ? null : rows[idx];
+
+    const W = 720, H = 210, padL = 36, padR = 14, padT = 18, padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const dates = rows.map((cp) => Date.parse(checkpointDate(cp))).filter((ts) => !Number.isNaN(ts));
+    const minT = Math.min(...dates);
+    const maxT = Math.max(...dates);
+    const spanT = maxT - minT || 1;
+
+    const gridLines = [0, 25, 50, 75, 100].map((v) => {
+      const y = padT + plotH - (v / 100) * plotH;
+      return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#edf0f4" stroke-width="1"/>
+              <text x="${padL - 6}" y="${y + 3}" text-anchor="end" font-size="10" fill="#647082">${v}</text>`;
+    }).join("");
+
+    const series = ["severity", "systemic_risk", "urgency"].map((key) => {
+      const pts = rows.map((cp) => {
+        const x = timelineX(checkpointDate(cp), minT, spanT, padL, plotW);
+        const val = checkpointScore(cp, key);
+        if (x === null || val === null || val === undefined) return null;
+        const y = padT + plotH - (Math.max(0, Math.min(100, Number(val))) / 100) * plotH;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).filter(Boolean);
+      return `<polyline fill="none" stroke="${SCORE_COLORS[key]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts.join(" ")}"/>`;
+    }).join("");
+
+    const markerDate = isLive ? checkpointDate(rows[rows.length - 1]) : checkpointDate(selected);
+    const markerX = timelineX(markerDate, minT, spanT, padL, plotW);
+    const marker = markerX === null ? "" : `<line x1="${markerX.toFixed(1)}" y1="${padT}" x2="${markerX.toFixed(1)}" y2="${padT + plotH}" stroke="#94a3b8" stroke-dasharray="3 3"/>`;
+
+    const annotations = (state.timelineAnnotations || []).filter((a) => a.date);
+    const annotationMarks = annotations.map((ann) => {
+      const x = timelineX(ann.date, minT, spanT, padL, plotW);
+      if (x === null || x < padL - 1 || x > W - padR + 1) return "";
+      return `<g>
+        <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#c4b5a0" stroke-width="1"/>
+        <circle cx="${x.toFixed(1)}" cy="${padT + 4}" r="3" fill="#b45309"/>
+      </g>`;
+    }).join("");
+
+    const startYr = new Date(minT).getUTCFullYear();
+    const endYr = new Date(maxT).getUTCFullYear();
+    const midYr = Math.round((startYr + endYr) / 2);
+
+    const legend = `
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:${SCORE_COLORS.severity}"></span>Severity</span>
+        <span class="legend-item"><span class="legend-dot" style="background:${SCORE_COLORS.systemic_risk}"></span>Systemic Risk</span>
+        <span class="legend-item"><span class="legend-dot" style="background:${SCORE_COLORS.urgency}"></span>Urgency</span>
+      </div>`;
+
+    const annotationList = annotations.length
+      ? `<div class="timeline-annotation-list">${annotations.map((a) => `<span class="pill">${esc(a.date)} · ${esc(a.label)}</span>`).join("")}</div>`
+      : "";
+
+    chartEl.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:230px;display:block;" role="img" aria-label="Historical Severity, Systemic Risk, and Urgency">
+        ${gridLines}
+        ${annotationMarks}
+        ${series}
+        ${marker}
+        <text x="${padL}" y="${H - 6}" font-size="10" fill="#647082">${startYr}</text>
+        <text x="${padL + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#647082">${midYr}</text>
+        <text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="10" fill="#647082">${endYr}</text>
+      </svg>
+      ${legend}
+      ${annotationList}`;
+
+    if (isLive) {
+      const liveScores = {
+        severity: getSystemScoreSummary("severity").value,
+        systemic_risk: getSystemScoreSummary("systemic_risk").value,
+        urgency: getSystemScoreSummary("urgency").value
+      };
+      const scored = state.indicators.filter((i) => i.is_priority_15 && i.data_status === "ok").length;
+      const liveSets = livePatternSets();
+      readout.innerHTML = `
+        <div class="timeline-score-row">
+          <div class="delta-chip"><div class="kv-label">As of</div><div class="kv-val">${esc(liveAsOfDate() || "Live")}</div></div>
+          <div class="delta-chip"><div class="kv-label">Coverage</div><div class="kv-val">${scored} / 15 scored</div></div>
+          <div class="delta-chip"><div class="kv-label">Mode</div><div class="kv-val">Live snapshot</div></div>
+        </div>
+        <div class="timeline-score-row">
+          <div class="delta-chip"><div class="kv-label">Severity</div><div class="kv-val">${esc(fmtScore(liveScores.severity))} / 100</div></div>
+          <div class="delta-chip"><div class="kv-label">Systemic Risk</div><div class="kv-val">${esc(fmtScore(liveScores.systemic_risk))} / 100</div></div>
+          <div class="delta-chip"><div class="kv-label">Urgency</div><div class="kv-val">${esc(fmtScore(liveScores.urgency))} / 100</div></div>
+        </div>
+        <div class="what-changed-note">Triggered: ${liveSets.triggered.length ? liveSets.triggered.map(patternName).join(", ") : "none"} · Watch: ${liveSets.watch.length ? liveSets.watch.map(patternName).join(", ") : "none"}</div>`;
+      return;
+    }
+
+    const keys = selected.key_indicators || {};
+    const keyRows = Object.entries(keys).map(([id, row]) => {
+      const val = row && row.current_value !== null && row.current_value !== undefined ? fmtNum(row.current_value) : "—";
+      return `<div class="timeline-key-item"><span>${esc(id)} ${esc(row.name || "")}</span><strong class="num">${esc(val)}</strong></div>`;
+    }).join("");
+    const trig = (selected.patterns_triggered || []).map(patternName);
+    const watch = (selected.patterns_watch_any || []).map(patternName);
+    const cov = coverageCount(selected);
+
+    readout.innerHTML = `
+      <div class="timeline-score-row">
+        <div class="delta-chip"><div class="kv-label">As of</div><div class="kv-val">${esc(checkpointDate(selected))}</div></div>
+        <div class="delta-chip"><div class="kv-label">Coverage</div><div class="kv-val">${cov === null ? "—" : `${cov} / 15 scored`}</div></div>
+        <div class="delta-chip"><div class="kv-label">Mode</div><div class="kv-val">Historical checkpoint</div></div>
+      </div>
+      <div class="timeline-score-row">
+        <div class="delta-chip"><div class="kv-label">Severity</div><div class="kv-val">${esc(fmtScore(checkpointScore(selected, "severity")))} / 100</div></div>
+        <div class="delta-chip"><div class="kv-label">Systemic Risk</div><div class="kv-val">${esc(fmtScore(checkpointScore(selected, "systemic_risk")))} / 100</div></div>
+        <div class="delta-chip"><div class="kv-label">Urgency</div><div class="kv-val">${esc(fmtScore(checkpointScore(selected, "urgency")))} / 100</div></div>
+      </div>
+      <div class="what-changed-note">Triggered: ${trig.length ? trig.join(", ") : "none"} · Watch: ${watch.length ? watch.join(", ") : "none"}</div>
+      <div class="timeline-key-list">${keyRows || `<div class="subtle-note">No key indicator values on this checkpoint.</div>`}</div>`;
   }
 
   function renderComparisonChart() {
     const controlsEl = document.getElementById("chart-controls");
     const chartEl = document.getElementById("comparison-chart");
+    if (!controlsEl || !chartEl) return;
 
     const eligible = state.indicators.filter((i) => (i.history_points || []).length >= 2);
     if (!eligible.length) {
@@ -526,25 +920,17 @@
       <div class="chart-legend">${legend}</div>`;
   }
 
-  function renderPatterns() {
-    const listEl = document.getElementById("patterns-list");
+  function patternRowsHtml(filterMode) {
     if (!state.patterns.length) {
-      listEl.innerHTML = `<div class="notice-box" style="grid-column:1/-1;">Awaiting Step 3 warning pattern evaluation (<code>scoring/</code>). All 10 simultaneous-deterioration rules will appear here with <code>triggered</code>, <code>watch</code>, <code>watch_unconfirmed</code>, and <code>watch_incomplete</code> statuses.</div>`;
-      return;
+      return `<div class="notice-box" style="grid-column:1/-1;">Awaiting Step 3 warning pattern evaluation (<code>scoring/</code>). All 10 simultaneous-deterioration rules will appear here with <code>triggered</code>, <code>watch</code>, <code>watch_unconfirmed</code>, and <code>watch_incomplete</code> statuses.</div>`;
     }
-
     const order = { triggered: 0, watch_unconfirmed: 1, watch_incomplete: 2, watch: 3, inactive: 4 };
     const sorted = [...state.patterns].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
-    const shown = state.patternFilter === "active"
-      ? sorted.filter((p) => p.status !== "inactive")
-      : sorted;
-
+    const shown = filterMode === "active" ? sorted.filter((p) => p.status !== "inactive") : sorted;
     if (!shown.length) {
-      listEl.innerHTML = `<div class="notice-box" style="grid-column:1/-1;">No warning patterns are currently Triggered or on Watch. Switch to <strong>All 10</strong> to inspect inactive patterns.</div>`;
-      return;
+      return `<div class="notice-box" style="grid-column:1/-1;">No warning patterns are currently Triggered or on Watch. Switch to <strong>All 10</strong> to inspect inactive patterns.</div>`;
     }
-
-    listEl.innerHTML = shown.map((p) => {
+    return shown.map((p) => {
       const sel = state.selected.type === "pattern" && state.selected.id === p.pattern_id ? "selected" : "";
       const comps = p.components || [];
       const detCount = p.deteriorating_count ?? comps.filter((c) => c.deteriorating).length;
@@ -563,31 +949,32 @@
           </div>
         </div>`;
     }).join("");
+  }
 
+  function bindPatternClicks(listEl) {
+    if (!listEl) return;
     listEl.querySelectorAll(".pattern-row").forEach((row) => {
-      row.addEventListener("click", () => {
-        state.selected = { type: "pattern", id: row.dataset.patternId };
-        renderPatterns();
-        renderWatchlist();
-        renderInspector(true);
-      });
+      row.addEventListener("click", () => selectItem("pattern", row.dataset.patternId, true));
     });
   }
 
-  function renderScenarios() {
-    const body = document.getElementById("scenarios-body");
-    const sub = document.getElementById("scenarios-sub");
-
-    if (!state.forecast) {
-      body.innerHTML = `<div class="notice-box">Awaiting Step 3/4 forecast output (<code>forecaster/</code>). Supports both live LLM providers and <code>LLM_PROVIDER=none</code> deterministic fallback templates with capped confidence bands and confirming/falsifying predicates.</div>`;
-      return;
+  function renderPatterns() {
+    const listEl = document.getElementById("patterns-list");
+    if (listEl) {
+      listEl.innerHTML = patternRowsHtml(state.patternFilter);
+      bindPatternClicks(listEl);
     }
+    const briefList = document.getElementById("brief-patterns-list");
+    if (briefList) {
+      briefList.innerHTML = patternRowsHtml("active");
+      bindPatternClicks(briefList);
+    }
+  }
 
-    const modeLabel = state.forecast.generation_mode === "llm"
-      ? `Generated by ${state.forecast.provider_meta?.provider || "LLM"}`
-      : "Deterministic fallback template (LLM_PROVIDER=none)";
-    sub.textContent = `${modeLabel} · Qualitative likelihood bands & deterministic confidence caps`;
-
+  function scenariosHtml(includeHorizonFilter) {
+    if (!state.forecast) {
+      return `<div class="notice-box">Awaiting Step 3/4 forecast output (<code>forecaster/</code>). Supports both live LLM providers and <code>LLM_PROVIDER=none</code> deterministic fallback templates with capped confidence bands and confirming/falsifying predicates.</div>`;
+    }
     let html = "";
     if (state.forecast.executive_summary?.text) {
       const rev = state.forecast.prior_forecast_review;
@@ -600,7 +987,7 @@
     }
 
     const scenarios = (state.forecast.scenarios || []).filter((s) =>
-      state.scenarioHorizon === "all" || s.horizon === state.scenarioHorizon
+      !includeHorizonFilter || state.scenarioHorizon === "all" || s.horizon === state.scenarioHorizon
     );
 
     if (!scenarios.length) {
@@ -642,37 +1029,34 @@
         return `<div style="margin-top:4px;color:var(--ink-secondary);">• <strong>${esc(ch.title)}:</strong> ${esc(steps)}</div>`;
       }).join("") + `</div>`;
     }
+    return html;
+  }
 
-    body.innerHTML = html;
+  function renderScenarios() {
+    const body = document.getElementById("scenarios-body");
+    const sub = document.getElementById("scenarios-sub");
+    if (body) body.innerHTML = scenariosHtml(true);
+    if (sub && state.forecast) {
+      const modeLabel = state.forecast.generation_mode === "llm"
+        ? `Generated by ${state.forecast.provider_meta?.provider || "LLM"}`
+        : "Deterministic fallback template (LLM_PROVIDER=none)";
+      sub.textContent = `${modeLabel} · Qualitative likelihood bands & deterministic confidence caps`;
+    }
   }
 
   function renderWatchlist() {
     const tbody = document.getElementById("watchlist-tbody");
+    const cards = document.getElementById("watchlist-cards");
     const foot = document.getElementById("table-foot-note");
     const sub = document.getElementById("watchlist-sub");
+    if (!tbody || !foot || !sub) return;
 
-    const base = state.watchlistScope === "priority15"
-      ? state.indicators.filter((i) => i.is_priority_15)
-      : state.indicators;
-
+    const { base, filtered: initialFiltered } = filteredWatchlist();
     sub.textContent = state.watchlistScope === "priority15"
-      ? `Showing Priority 15 watchlist (${base.length} loaded) · Click any row to inspect`
-      : `Showing all ${base.length} loaded indicators (schema ready for 125) · Click any row to inspect`;
+      ? `Showing Priority 15 watchlist (${base.length} loaded) · Click any row or card to inspect`
+      : `Showing all ${base.length} loaded indicators (schema ready for 125) · Click any row or card to inspect`;
 
-    const q = state.search.trim().toLowerCase();
-    let filtered = base.filter((i) => {
-      if (state.tier !== "all" && String(i.tier) !== state.tier) return false;
-      if (state.direction !== "all" && i.direction !== state.direction) return false;
-      if (state.quality === "stale" && !i.is_stale) return false;
-      if (state.quality === "low" && i.reliability !== "low") return false;
-      if (state.quality === "awaiting" && i.data_status !== "awaiting_llm_rubric") return false;
-      if (q) {
-        const hay = `${i.name} ${i.indicator_id} ${i.category} ${i.sub_series.map((s) => s.series_id).join(" ")}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
+    let filtered = initialFiltered;
     if (!filtered.length && base.length) {
       filtered = base;
       foot.classList.remove("hidden");
@@ -687,24 +1071,10 @@
       const valCell = isAwaiting
         ? `<div class="pill pill-warn">Awaiting rubric</div><div class="ind-sub">${i.raw_candidate_count} raw events</div>`
         : `<div class="num" style="font-weight:600;">${esc(fmtNum(i.current_value, i.unit))}</div><div class="ind-sub">${esc(i.observation_date || "—")}</div>`;
-
       const sparkStroke = i.direction === "deteriorating" ? "#991b1b" : "#1d4ed8";
       const sev = i.scores.severity?.value ?? null;
       const sys = i.scores.systemic_risk?.value ?? null;
       const urg = i.scores.urgency?.value ?? null;
-
-      const miniBar = (lbl, v) => {
-        const w = v === null ? 0 : Math.max(0, Math.min(100, Number(v)));
-        return `<div class="mini-bar-row"><span>${lbl}</span><div class="mini-track"><div class="mini-fill" style="width:${w}%"></div></div><span>${v === null ? "—" : Math.round(v)}</span></div>`;
-      };
-
-      const badges = [
-        dirPill(i.direction, i.accelerating),
-        `<span class="pill ${relPillClass(i.reliability)}">${esc(relLabel(i.reliability))}</span>`,
-        i.is_stale ? `<span class="pill pill-warn">Stale</span>` : "",
-        i.reporting_status === "reporting_change" ? `<span class="pill pill-warn">Reporting shift</span>` : ""
-      ].filter(Boolean).join(" ");
-
       return `
         <tr class="${sel}" data-ind-id="${esc(i.indicator_id)}">
           <td class="num">${i.is_priority_15 ? `#${i.watchlist_number}` : "Sup"}</td>
@@ -718,7 +1088,7 @@
             <div>${esc(fmtPct(i.delta_1y_pct))}</div>
             <div class="ind-sub">5Y: ${esc(fmtPct(i.delta_5y_pct))}</div>
           </td>
-          <td><div style="display:flex;flex-wrap:wrap;gap:4px;">${badges}</div></td>
+          <td><div style="display:flex;flex-wrap:wrap;gap:4px;">${indicatorBadges(i)}</div></td>
           <td class="mc-cell">
             <div>${mcPill(i.measurement_confidence)}</div>
             ${i.measurement_confidence?.reason ? `<div class="ind-sub mc-reason" title="${esc(i.measurement_confidence.reason)}">${esc(i.measurement_confidence.reason)}</div>` : ""}
@@ -727,22 +1097,56 @@
         </tr>`;
     }).join("");
 
-    tbody.querySelectorAll("tr").forEach((tr) => {
-      tr.addEventListener("click", () => {
-        state.selected = { type: "indicator", id: tr.dataset.indId };
-        renderWatchlist();
-        renderPatterns();
-        renderInspector(true);
+    if (cards) {
+      cards.innerHTML = filtered.map((i) => {
+        const sel = state.selected.type === "indicator" && state.selected.id === i.indicator_id ? "selected" : "";
+        const isAwaiting = i.data_status === "awaiting_llm_rubric";
+        const sparkStroke = i.direction === "deteriorating" ? "#991b1b" : "#1d4ed8";
+        const sev = i.scores.severity?.value ?? null;
+        const sys = i.scores.systemic_risk?.value ?? null;
+        const urg = i.scores.urgency?.value ?? null;
+        const idLabel = i.is_priority_15 ? `#${i.watchlist_number}` : i.indicator_id;
+        return `
+          <article class="watch-card ${sel}" data-ind-id="${esc(i.indicator_id)}">
+            <div class="watch-card-top">
+              <div>
+                <div class="watch-card-id">${esc(idLabel)} · ${esc(i.indicator_id)}</div>
+                <div class="ind-name">${esc(i.name)}</div>
+                <div class="ind-sub">Tier ${i.tier} · ${esc(i.source_class.replace(/_/g, " "))}</div>
+              </div>
+              <div>${buildSparklineSvg(i.history_points, 92, 28, sparkStroke)}</div>
+            </div>
+            <div class="watch-card-metrics">
+              <div>
+                ${isAwaiting
+                  ? `<div class="pill pill-warn">Awaiting rubric</div><div class="ind-sub">${i.raw_candidate_count} raw events</div>`
+                  : `<div class="num" style="font-weight:650;">${esc(fmtNum(i.current_value, i.unit))}</div><div class="ind-sub">${esc(i.observation_date || "—")}</div>`}
+                <div class="ind-sub">1Y ${esc(fmtPct(i.delta_1y_pct))} · 5Y ${esc(fmtPct(i.delta_5y_pct))}</div>
+              </div>
+              <div class="mini-bars">${miniBar("Sev", sev)}${miniBar("Sys", sys)}${miniBar("Urg", urg)}</div>
+            </div>
+            <div class="watch-card-pills">
+              ${indicatorBadges(i)}
+              ${mcPill(i.measurement_confidence)}
+            </div>
+            ${i.measurement_confidence?.reason ? `<div class="ind-sub mc-reason">${esc(i.measurement_confidence.reason)}</div>` : ""}
+          </article>`;
+      }).join("");
+    }
+
+    const bind = (el) => {
+      el.querySelectorAll("[data-ind-id]").forEach((node) => {
+        node.addEventListener("click", () => selectItem("indicator", node.dataset.indId, true));
       });
-    });
+    };
+    bind(tbody);
+    if (cards) bind(cards);
   }
 
-  function renderInspector(scrollOnMobile = false) {
-    const el = document.getElementById("inspector-content");
-
+  function inspectorHtml() {
     if (state.selected.type === "pattern") {
       const p = state.patterns.find((x) => x.pattern_id === state.selected.id);
-      if (!p) return;
+      if (!p) return `<div class="notice-box">Select an indicator or pattern to inspect details.</div>`;
       const comps = (p.components || []).map((c) => `
         <div class="subseries-item">
           <div style="display:flex;justify-content:space-between;gap:6px;">
@@ -755,7 +1159,7 @@
           </div>
         </div>`).join("");
 
-      el.innerHTML = `
+      return `
         <div class="eyebrow">WARNING PATTERN INSPECTOR</div>
         <h3 class="inspector-title">Pattern ${esc(p.pattern_number ?? "")}: ${esc(p.name)}</h3>
         <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
@@ -764,100 +1168,201 @@
         </div>
         ${p.weakest_evidence ? `<div class="inspector-section"><h4>Weakest evidence</h4><div style="font-size:12.5px;color:var(--ink-secondary);">${esc(p.weakest_evidence)}</div></div>` : ""}
         <div class="inspector-section"><h4>Distinct components</h4>${comps || '<div class="notice-box">No components listed.</div>'}</div>`;
+    }
+
+    const ind = state.indicators.find((x) => x.indicator_id === state.selected.id) || state.indicators[0];
+    if (!ind) return `<div class="notice-box">Select an indicator or pattern to inspect details.</div>`;
+
+    const relatedExcerpts = ind.evidence_items.length
+      ? ind.evidence_items.map((e) => ({ date: e.date, source: e.source, title: e.category || e.source, url: e.url, text: e.quote }))
+      : state.excerpts.filter((e) => (e.related || []).includes(ind.indicator_id)).slice(0, 6);
+
+    const scoreBreakdownHtml = ["severity", "systemic_risk", "urgency"].map((k) => {
+      const sc = ind.scores[k];
+      const lbl = k === "severity" ? "Severity" : k === "systemic_risk" ? "Systemic Risk" : "Urgency";
+      if (!sc) return `<div class="kv-box"><div class="kv-label">${lbl}</div><div class="kv-val">—</div></div>`;
+      const inputsStr = Object.entries(sc.inputs || {}).map(([ik, iv]) => `${ik}: ${iv}`).join(" · ");
+      return `<div class="kv-box" style="grid-column:1/-1;">
+        <div style="display:flex;justify-content:space-between;"><span class="kv-label">${lbl}</span><strong class="num">${Number(sc.value).toFixed(1)} / 100</strong></div>
+        ${inputsStr ? `<div class="ind-sub" style="margin-top:3px;">${esc(inputsStr)}</div>` : ""}
+      </div>`;
+    }).join("");
+
+    const subSeriesHtml = ind.sub_series.map((s) => `
+      <div class="subseries-item">
+        <div style="display:flex;justify-content:space-between;gap:6px;">
+          <strong>${esc(s.label)}</strong>
+          <span class="num" style="font-weight:650;">${esc(fmtNum(s.current_value, s.unit))}</span>
+        </div>
+        <div class="ind-sub" style="margin-top:3px;">
+          <code>${esc(s.series_id)}</code> · ${esc(s.observation_date || "—")} · 1Y: ${esc(fmtPct(s.delta_1y_pct))} · 5Y: ${esc(fmtPct(s.delta_5y_pct))}
+          ${s.coverage_pct !== null ? `· Coverage: ${s.coverage_pct}%` : ""}
+        </div>
+        ${s.source_url ? `<div class="ind-sub" style="margin-top:3px;"><a href="${esc(s.source_url)}" target="_blank" rel="noopener">${esc(s.source_name || "Source link")} ↗</a></div>` : ""}
+      </div>`).join("");
+
+    const evidenceHtml = relatedExcerpts.length
+      ? relatedExcerpts.map((e) => `
+          <div class="evidence-item">
+            <div style="font-weight:600;">${esc(e.title || e.source)}</div>
+            <div class="ind-sub">${esc(e.date)} · ${esc(e.source)}</div>
+            ${e.text ? `<div style="margin-top:4px;color:var(--ink-secondary);">${esc(e.text)}</div>` : ""}
+            ${e.url ? `<div style="margin-top:4px;"><a href="${esc(e.url)}" target="_blank" rel="noopener">Open source ↗</a></div>` : ""}
+          </div>`).join("")
+      : `<div class="subtle-note">No linked event excerpts for this indicator.</div>`;
+
+    return `
+      <div class="eyebrow">INDICATOR INSPECTOR · TIER ${ind.tier}</div>
+      <h3 class="inspector-title">${ind.is_priority_15 ? `#${ind.watchlist_number} ` : ""}${esc(ind.name)}</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
+        ${dirPill(ind.direction, ind.accelerating)}
+        <span class="pill ${relPillClass(ind.reliability)}">${esc(relLabel(ind.reliability))}</span>
+        ${ind.measurement_confidence ? `<span class="pill ${mcPillClass(ind.measurement_confidence.level)}" title="${esc(ind.measurement_confidence.reason || "")}">Measure conf: ${esc(mcLevelLabel(ind.measurement_confidence.level))}${ind.measurement_confidence.score !== undefined ? ` (${ind.measurement_confidence.score})` : ""}</span>` : ""}
+        ${ind.is_stale ? `<span class="pill pill-warn">Stale${ind.staleness_reason ? ` · ${esc(ind.staleness_reason)}` : ""}</span>` : ""}
+        ${ind.reporting_status && ind.reporting_status !== "not_applicable" ? `<span class="pill">${esc(ind.reporting_status)}</span>` : ""}
+      </div>
+
+      <div class="inspector-section">
+        <h4>Primary trend</h4>
+        ${buildSparklineSvg(ind.history_points, 300, 68, ind.direction === "deteriorating" ? "#991b1b" : "#1d4ed8")}
+        <div class="kv-grid" style="margin-top:8px;">
+          <div class="kv-box"><div class="kv-label">Current (${esc(ind.observation_date || "—")})</div><div class="kv-val">${ind.data_status === "awaiting_llm_rubric" ? "Awaiting rubric" : esc(fmtNum(ind.current_value, ind.unit))}</div></div>
+          <div class="kv-box"><div class="kv-label">1Y / 5Y change</div><div class="kv-val">${esc(fmtPct(ind.delta_1y_pct))} / ${esc(fmtPct(ind.delta_5y_pct))}</div></div>
+        </div>
+      </div>
+
+      <div class="inspector-section">
+        <h4>Three Separate 0–100 Scores</h4>
+        <div class="kv-grid">${scoreBreakdownHtml}</div>
+      </div>
+
+      ${ind.measurement_confidence ? `
+      <div class="inspector-section">
+        <h4>Measurement Confidence</h4>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          ${mcPill(ind.measurement_confidence, true)}
+          <span class="ind-sub" style="margin-top:0;">${esc(ind.measurement_confidence.reason || "")}</span>
+        </div>
+        ${formatMcFactors(ind.measurement_confidence.factors)}
+      </div>` : ""}
+
+      <div class="inspector-section">
+        <h4>Raw Sub-Series (${ind.sub_series.length})</h4>
+        ${subSeriesHtml || `<div class="subtle-note">Event-scored indicator (${ind.raw_candidate_count} candidate events ingested).</div>`}
+      </div>
+
+      <div class="inspector-section">
+        <h4>Linked Evidence &amp; Excerpts (${relatedExcerpts.length})</h4>
+        ${evidenceHtml}
+      </div>`;
+  }
+
+  function setDrawerOpen(open) {
+    const sheet = document.getElementById("inspector-sheet");
+    const backdrop = document.getElementById("inspector-backdrop");
+    state.inspectorOpen = Boolean(open);
+    if (!sheet || !backdrop) return;
+    if (state.inspectorOpen && usesDrawer()) {
+      sheet.hidden = false;
+      backdrop.hidden = false;
+      sheet.classList.remove("hidden");
+      backdrop.classList.remove("hidden");
+      requestAnimationFrame(() => sheet.classList.add("open"));
+      document.body.classList.add("drawer-open");
     } else {
-      const ind = state.indicators.find((x) => x.indicator_id === state.selected.id) || state.indicators[0];
-      if (!ind) {
-        el.innerHTML = `<div class="notice-box">Select an indicator or pattern to inspect details.</div>`;
-        return;
+      sheet.classList.remove("open");
+      sheet.classList.add("hidden");
+      backdrop.classList.add("hidden");
+      sheet.hidden = true;
+      backdrop.hidden = true;
+      document.body.classList.remove("drawer-open");
+    }
+  }
+
+  function renderInspector(openDrawer = false) {
+    const html = inspectorHtml();
+    const desktop = document.getElementById("inspector-content");
+    const sheetBody = document.getElementById("inspector-sheet-content");
+    if (desktop) desktop.innerHTML = html;
+    if (sheetBody) sheetBody.innerHTML = html;
+    if (openDrawer && usesDrawer()) setDrawerOpen(true);
+    else if (!usesDrawer()) setDrawerOpen(false);
+  }
+
+  function renderBrief() {
+    const exec = document.getElementById("brief-exec-summary");
+    if (exec) {
+      if (state.forecast?.executive_summary?.text) {
+        exec.innerHTML = `<div class="exec-summary-box">${esc(state.forecast.executive_summary.text)}</div>`;
+      } else {
+        exec.innerHTML = `<div class="notice-box">Executive summary is not available in the current forecast bundle.</div>`;
       }
-
-      const relatedExcerpts = ind.evidence_items.length
-        ? ind.evidence_items.map((e) => ({ date: e.date, source: e.source, title: e.category || e.source, url: e.url, text: e.quote }))
-        : state.excerpts.filter((e) => (e.related || []).includes(ind.indicator_id)).slice(0, 6);
-
-      const scoreBreakdownHtml = ["severity", "systemic_risk", "urgency"].map((k) => {
-        const sc = ind.scores[k];
-        const lbl = k === "severity" ? "Severity" : k === "systemic_risk" ? "Systemic Risk" : "Urgency";
-        if (!sc) return `<div class="kv-box"><div class="kv-label">${lbl}</div><div class="kv-val">—</div></div>`;
-        const inputsStr = Object.entries(sc.inputs || {}).map(([ik, iv]) => `${ik}: ${iv}`).join(" · ");
-        return `<div class="kv-box" style="grid-column:1/-1;">
-          <div style="display:flex;justify-content:space-between;"><span class="kv-label">${lbl}</span><strong class="num">${Number(sc.value).toFixed(1)} / 100</strong></div>
-          ${inputsStr ? `<div class="ind-sub" style="margin-top:3px;">${esc(inputsStr)}</div>` : ""}
-        </div>`;
+    }
+    const briefBody = document.getElementById("brief-scenarios-body");
+    const briefSub = document.getElementById("brief-scenarios-sub");
+    if (briefBody) briefBody.innerHTML = scenariosHtml(false);
+    if (briefSub && state.forecast) {
+      briefSub.textContent = state.forecast.generation_mode === "llm"
+        ? `Generated by ${state.forecast.provider_meta?.provider || "LLM"}`
+        : "Deterministic template (no LLM) · Qualitative likelihood bands";
+    }
+    const list = document.getElementById("brief-priority-list");
+    if (list) {
+      const rows = state.indicators.filter((i) => i.is_priority_15);
+      list.innerHTML = rows.map((i) => {
+        const sel = state.selected.type === "indicator" && state.selected.id === i.indicator_id ? "selected" : "";
+        const val = i.data_status === "awaiting_llm_rubric" ? "Awaiting rubric" : fmtNum(i.current_value, i.unit);
+        return `<button type="button" class="brief-priority-row ${sel}" data-ind-id="${esc(i.indicator_id)}">
+          <div class="watch-card-id">#${esc(i.watchlist_number)}</div>
+          <div>
+            <div class="ind-name">${esc(i.name)}</div>
+            <div class="ind-sub">${esc(i.direction || "unknown")} · ${esc(i.observation_date || "—")}</div>
+          </div>
+          <div class="num" style="font-weight:650;">${esc(val)}</div>
+        </button>`;
       }).join("");
-
-      const subSeriesHtml = ind.sub_series.map((s) => `
-        <div class="subseries-item">
-          <div style="display:flex;justify-content:space-between;gap:6px;">
-            <strong>${esc(s.label)}</strong>
-            <span class="num" style="font-weight:650;">${esc(fmtNum(s.current_value, s.unit))}</span>
-          </div>
-          <div class="ind-sub" style="margin-top:3px;">
-            <code>${esc(s.series_id)}</code> · ${esc(s.observation_date || "—")} · 1Y: ${esc(fmtPct(s.delta_1y_pct))} · 5Y: ${esc(fmtPct(s.delta_5y_pct))}
-            ${s.coverage_pct !== null ? `· Coverage: ${s.coverage_pct}%` : ""}
-          </div>
-          ${s.source_url ? `<div class="ind-sub" style="margin-top:3px;"><a href="${esc(s.source_url)}" target="_blank" rel="noopener">${esc(s.source_name || "Source link")} ↗</a></div>` : ""}
-        </div>`).join("");
-
-      const evidenceHtml = relatedExcerpts.length
-        ? relatedExcerpts.map((e) => `
-            <div class="evidence-item">
-              <div style="font-weight:600;">${esc(e.title || e.source)}</div>
-              <div class="ind-sub">${esc(e.date)} · ${esc(e.source)}</div>
-              ${e.text ? `<div style="margin-top:4px;color:var(--ink-secondary);">${esc(e.text)}</div>` : ""}
-              ${e.url ? `<div style="margin-top:4px;"><a href="${esc(e.url)}" target="_blank" rel="noopener">Open source ↗</a></div>` : ""}
-            </div>`).join("")
-        : `<div class="subtle-note">No linked event excerpts for this indicator.</div>`;
-
-      el.innerHTML = `
-        <div class="eyebrow">INDICATOR INSPECTOR · TIER ${ind.tier}</div>
-        <h3 class="inspector-title">${ind.is_priority_15 ? `#${ind.watchlist_number} ` : ""}${esc(ind.name)}</h3>
-        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
-          ${dirPill(ind.direction, ind.accelerating)}
-          <span class="pill ${relPillClass(ind.reliability)}">${esc(relLabel(ind.reliability))}</span>
-          ${ind.measurement_confidence ? `<span class="pill ${mcPillClass(ind.measurement_confidence.level)}" title="${esc(ind.measurement_confidence.reason || "")}">Measure conf: ${esc(mcLevelLabel(ind.measurement_confidence.level))}${ind.measurement_confidence.score !== undefined ? ` (${ind.measurement_confidence.score})` : ""}</span>` : ""}
-          ${ind.is_stale ? `<span class="pill pill-warn">Stale${ind.staleness_reason ? ` · ${esc(ind.staleness_reason)}` : ""}</span>` : ""}
-          ${ind.reporting_status && ind.reporting_status !== "not_applicable" ? `<span class="pill">${esc(ind.reporting_status)}</span>` : ""}
-        </div>
-
-        <div class="inspector-section">
-          <h4>Primary trend</h4>
-          ${buildSparklineSvg(ind.history_points, 300, 68, ind.direction === "deteriorating" ? "#991b1b" : "#1d4ed8")}
-          <div class="kv-grid" style="margin-top:8px;">
-            <div class="kv-box"><div class="kv-label">Current (${esc(ind.observation_date || "—")})</div><div class="kv-val">${ind.data_status === "awaiting_llm_rubric" ? "Awaiting rubric" : esc(fmtNum(ind.current_value, ind.unit))}</div></div>
-            <div class="kv-box"><div class="kv-label">1Y / 5Y change</div><div class="kv-val">${esc(fmtPct(ind.delta_1y_pct))} / ${esc(fmtPct(ind.delta_5y_pct))}</div></div>
-          </div>
-        </div>
-
-        <div class="inspector-section">
-          <h4>Three Separate 0–100 Scores</h4>
-          <div class="kv-grid">${scoreBreakdownHtml}</div>
-        </div>
-
-        ${ind.measurement_confidence ? `
-        <div class="inspector-section">
-          <h4>Measurement Confidence</h4>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            ${mcPill(ind.measurement_confidence, true)}
-            <span class="ind-sub" style="margin-top:0;">${esc(ind.measurement_confidence.reason || "")}</span>
-          </div>
-          ${formatMcFactors(ind.measurement_confidence.factors)}
-        </div>` : ""}
-
-        <div class="inspector-section">
-          <h4>Raw Sub-Series (${ind.sub_series.length})</h4>
-          ${subSeriesHtml || `<div class="subtle-note">Event-scored indicator (${ind.raw_candidate_count} candidate events ingested).</div>`}
-        </div>
-
-        <div class="inspector-section">
-          <h4>Linked Evidence &amp; Excerpts (${relatedExcerpts.length})</h4>
-          ${evidenceHtml}
-        </div>`;
+      list.querySelectorAll("[data-ind-id]").forEach((btn) => {
+        btn.addEventListener("click", () => selectItem("indicator", btn.dataset.indId, true));
+      });
     }
+  }
 
-    if (scrollOnMobile && window.innerWidth < 1024) {
-      document.getElementById("inspector-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+  function applyLayout(layout) {
+    state.layout = layout === "brief" ? "brief" : "monitor";
+    document.body.classList.toggle("layout-brief", state.layout === "brief");
+    document.body.classList.toggle("layout-monitor", state.layout === "monitor");
+    const monitor = document.getElementById("layout-monitor");
+    const brief = document.getElementById("layout-brief");
+    if (monitor) monitor.classList.toggle("hidden", state.layout !== "monitor");
+    if (brief) brief.classList.toggle("hidden", state.layout !== "brief");
+    document.querySelectorAll("#layout-toggle .seg-btn").forEach((btn) => {
+      const active = btn.dataset.layout === state.layout;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    const note = document.getElementById("layout-note");
+    if (note) {
+      note.textContent = state.layout === "brief"
+        ? "Calm single-column executive brief with the same live scores, patterns, and scenarios."
+        : "Compact analyst console with comparison chart, watchlist, and inspector.";
     }
+    if (!usesDrawer()) setDrawerOpen(false);
+    if (state.snapshot) {
+      renderScores();
+      renderBrief();
+    }
+  }
+
+  function setTimelineIndex(next) {
+    const rows = visibleCheckpoints();
+    if (!rows.length) {
+      state.timelineIndex = null;
+    } else if (next === null) {
+      state.timelineIndex = null;
+    } else {
+      state.timelineIndex = Math.max(0, Math.min(rows.length - 1, next));
+    }
+    renderTimeline();
   }
 
   function wireControls() {
@@ -888,23 +1393,73 @@
       });
     });
 
-    document.getElementById("filter-search").addEventListener("input", (e) => { state.search = e.target.value; renderWatchlist(); });
-    document.getElementById("filter-tier").addEventListener("change", (e) => { state.tier = e.target.value; renderWatchlist(); });
-    document.getElementById("filter-direction").addEventListener("change", (e) => { state.direction = e.target.value; renderWatchlist(); });
-    document.getElementById("filter-quality").addEventListener("change", (e) => { state.quality = e.target.value; renderWatchlist(); });
+    document.querySelectorAll("#layout-toggle .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLayout(btn.dataset.layout));
+    });
+
+    document.querySelectorAll("#timeline-range-seg .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#timeline-range-seg .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.timelineRange = btn.dataset.range;
+        if (state.timelineIndex !== null) {
+          const rows = visibleCheckpoints();
+          state.timelineIndex = Math.max(0, rows.length - 1);
+        }
+        renderTimeline();
+      });
+    });
+
+    const slider = document.getElementById("timeline-slider");
+    if (slider) {
+      slider.addEventListener("input", () => setTimelineIndex(Number(slider.value)));
+    }
+    document.getElementById("timeline-prev")?.addEventListener("click", () => {
+      const rows = visibleCheckpoints();
+      const current = state.timelineIndex === null ? rows.length - 1 : state.timelineIndex;
+      setTimelineIndex(current - 1);
+    });
+    document.getElementById("timeline-next")?.addEventListener("click", () => {
+      const rows = visibleCheckpoints();
+      const current = state.timelineIndex === null ? rows.length - 1 : state.timelineIndex;
+      setTimelineIndex(current + 1);
+    });
+    document.getElementById("timeline-live")?.addEventListener("click", () => setTimelineIndex(null));
+
+    document.getElementById("filter-search")?.addEventListener("input", (e) => { state.search = e.target.value; renderWatchlist(); });
+    document.getElementById("filter-tier")?.addEventListener("change", (e) => { state.tier = e.target.value; renderWatchlist(); });
+    document.getElementById("filter-direction")?.addEventListener("change", (e) => { state.direction = e.target.value; renderWatchlist(); });
+    document.getElementById("filter-quality")?.addEventListener("change", (e) => { state.quality = e.target.value; renderWatchlist(); });
+
+    document.getElementById("inspector-close")?.addEventListener("click", () => setDrawerOpen(false));
+    document.getElementById("inspector-backdrop")?.addEventListener("click", () => setDrawerOpen(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    });
+    window.addEventListener("resize", () => {
+      if (!usesDrawer()) setDrawerOpen(false);
+    });
+  }
+
+  async function loadJson(globalValue, url) {
+    if (globalValue) return globalValue;
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.ok) return await res.json();
+    } catch (err) {
+      console.error(`Failed to fetch ${url}`, err);
+    }
+    return null;
   }
 
   async function init() {
     wireControls();
-    let data = window.__DASHBOARD_DATA__ || null;
-    if (!data) {
-      try {
-        const res = await fetch("./data/latest.json", { cache: "no-store" });
-        if (res.ok) data = await res.json();
-      } catch (err) {
-        console.error("Failed to fetch ./data/latest.json", err);
-      }
-    }
+
+    const data = await loadJson(window.__DASHBOARD_DATA__ || null, "./data/latest.json");
+    const timelineRaw = await loadJson(
+      window.FORECAST_TIMELINE || window.__TIMELINE_DATA__ || null,
+      "./data/timeline.json"
+    );
 
     if (!data) {
       document.getElementById("inspector-content").innerHTML = `<div class="notice-box">No dashboard data found yet. Run <code>python3 dashboard/build_data.py</code> to bundle <code>data/latest.json</code> and <code>data/latest.js</code>.</div>`;
@@ -912,22 +1467,30 @@
     }
 
     const norm = normalizeData(data);
+    const timeline = normalizeTimeline(timelineRaw);
     state.raw = data;
     state.snapshot = norm.snapshot;
     state.forecast = norm.forecast;
     state.indicators = norm.indicators;
     state.patterns = norm.patterns;
     state.excerpts = norm.excerpts;
+    state.timeline = timeline;
+    state.timelineCheckpoints = timeline.checkpoints;
+    state.timelineAnnotations = timeline.annotations;
     if (state.indicators.length) {
       state.selected = { type: "indicator", id: state.indicators[0].indicator_id };
     }
 
+    applyLayout("monitor");
     renderHeader();
+    renderWhatChanged();
+    renderTimeline();
     renderScores();
     renderComparisonChart();
     renderPatterns();
     renderScenarios();
     renderWatchlist();
+    renderBrief();
     renderInspector(false);
     if (typeof window.renderMethodology === "function") {
       window.renderMethodology(data);

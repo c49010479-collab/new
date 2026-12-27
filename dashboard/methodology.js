@@ -332,27 +332,28 @@
   }
 
   function setView(view) {
-    const brief = document.getElementById("view-brief");
+    const monitor = document.getElementById("view-monitor") || document.getElementById("view-brief");
     const method = document.getElementById("view-methodology");
     const tabs = document.querySelectorAll("#view-nav .view-tab");
-    const next = view === "methodology" ? "methodology" : "brief";
-    if (brief) brief.classList.toggle("hidden", next !== "brief");
+    const next = view === "methodology" ? "methodology" : "monitor";
+    if (monitor) monitor.classList.toggle("hidden", next !== "monitor");
     if (method) method.classList.toggle("hidden", next !== "methodology");
     tabs.forEach((tab) => {
-      const active = tab.dataset.view === next;
+      const tabView = tab.dataset.view === "brief" ? "monitor" : tab.dataset.view;
+      const active = tabView === next;
       tab.classList.toggle("active", active);
       if (active) tab.setAttribute("aria-current", "page");
       else tab.removeAttribute("aria-current");
     });
-    const hash = next === "methodology" ? "#methodology" : "#brief";
+    const hash = next === "methodology" ? "#methodology" : "#monitor";
     if (location.hash !== hash) history.replaceState(null, "", hash);
     window.scrollTo(0, 0);
   }
 
   function wireViewNav() {
     const nav = document.getElementById("view-nav");
+    const initial = location.hash === "#methodology" ? "methodology" : "monitor";
     if (!nav || nav.dataset.wired === "1") {
-      const initial = location.hash === "#methodology" ? "methodology" : "brief";
       setView(initial);
       return;
     }
@@ -361,9 +362,9 @@
       btn.addEventListener("click", () => setView(btn.dataset.view));
     });
     window.addEventListener("hashchange", () => {
-      setView(location.hash === "#methodology" ? "methodology" : "brief");
+      setView(location.hash === "#methodology" ? "methodology" : "monitor");
     });
-    setView(location.hash === "#methodology" ? "methodology" : "brief");
+    setView(initial);
   }
 
   window.renderMethodology = renderMethodology;

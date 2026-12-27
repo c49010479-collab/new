@@ -12,7 +12,7 @@ from forecaster.confidence import apply_confidence_caps
 from forecaster.config import LLMConfig
 from forecaster.engine import run_forecast, write_dashboard_bundle
 from forecaster.fallback import generate_deterministic_forecast
-from forecaster.resolver import resolve_prior_forecast
+from forecaster.resolver import build_forecast_track_record, resolve_prior_forecast
 from forecaster.rubrics import (
     detect_rubric_drift,
     enforce_classification_weight,
@@ -342,6 +342,138 @@ class TestLayer3Forecaster(unittest.TestCase):
             self.assertTrue((dash_dir / "latest.js").exists())
             js_txt = (dash_dir / "latest.js").read_text(encoding="utf-8")
             self.assertTrue(js_txt.startswith("window.__DASHBOARD_DATA__ = "))
+
+
+
+    def test_measurement_confidence_caps_scenarios(self):
+        snap = _sample_scored_snapshot()
+        # Add measurement_confidence to IND-09 (high), IND-10 (medium), and a new IND-05 (low)
+        snap["indicators"][0]["measurement_confidence"] = {
+            "level": "high",
+            "score": 88,
+            "reason": "4 series · 120 pts · fresh",
+        }
+        snap["indicators"][1]["measurement_confidence"] = {
+            "level": "medium",
+            "score": 55,
+            "reason": "2 series · quarterly lag",
+        }
+        snap["indicators"].append(
+            {
+                "indicator_id": "IND-05",
+                "watchlist_num": 5,
+                "name": "Charity fraud and institutional dishonesty",
+                "tier": 2,
+                "is_priority_15": True,
+                "source_class": "periodic_survey",
+                "data_status": "ok",
+                "direction": "deteriorating",
+                "accelerating": False,
+                "reliability": "high",  # intentionally high source reliability to isolate measurement_confidence cap
+                "data_age_days": 30,
+                "is_stale": False,
+                "reporting_status": "actual_deterioration",
+                "confidence_cap": "high",
+                "measurement_confidence": {
+                    "level": "low",
+                    "score": 15,
+                    "reason": "1 obs · mixed reporting",
+                },
+                "scores": {
+                    "severity": {"value": 45.0, "inputs": {}},
+                    "systemic_risk": {"value": 30.0, "inputs": {}},
+                    "urgency": {"value": 20.0, "inputs": {}},
+                },
+                "sub_series": [],
+            }
+        )
+
+        fc = {
+            "generation_mode": "llm",
+            "scenarios": [
+                {
+                    "scenario_id": "sc_mc_medium",
+                    "depends_on_indicators": ["IND-09", "IND-10"],
+                    "depends_on_patterns": [],
+                    "confidence": {"llm_proposed_band": "high"},
+                },
+                {
+                    "scenario_id": "sc_mc_low_strict",
+                    "depends_on_indicators": ["IND-09", "IND-05"],
+                    "depends_on_patterns": [],
+                    "confidence": {"llm_proposed_band": "high"},
+                },
+                {
+                    "scenario_id": "sc_mc_high",
+                    "depends_on_indicators": ["IND-09"],
+                    "depends_on_patterns": [],
+                    "confidence": {"llm_proposed_band": "high"},
+                },
+            ],
+            "causal_chains": [],
+        }
+
+        caps = apply_confidence_caps(fc, snap)
+        self.assertEqual(caps, 2)
+        c_med = fc["scenarios"][0]["confidence"]
+        self.assertEqual(c_med["final_band"], "moderate")
+        self.assertEqual(c_med["measurement_confidence_summary"]["min_level"], "medium")
+        self.assertEqual(c_med["measurement_confidence_summary"]["min_score"], 55.0)
+        self.assertTrue(any("measurement_confidence is medium" in r for r in c_med["cap_reasons"]))
+
+        c_low = fc["scenarios"][1]["confidence"]
+        self.assertEqual(c_low["final_band"], "low")
+        self.assertEqual(c_low["measurement_confidence_summary"]["min_level"], "low")
+        self.assertEqual(c_low["measurement_confidence_summary"]["low_count"], 1)
+        self.assertTrue(any("measurement_confidence is low" in r for r in c_low["cap_reasons"]))
+
+        c_high = fc["scenarios"][2]["confidence"]
+        self.assertEqual(c_high["final_band"], "high")
+        self.assertEqual(c_high["measurement_confidence_summary"]["min_level"], "high")
+
+    def test_prior_forecast_resolution_history_in_forecast_output(self):
+        snap = _sample_scored_snapshot()
+        with tempfile.TemporaryDirectory() as td:
+            db_file = Path(td) / "test.db"
+            # Minimal indicators table for rubric_versions FK
+            with sqlite3.connect(str(db_file)) as conn:
+                conn.execute(
+                    "CREATE TABLE indicators (indicator_id TEXT PRIMARY KEY)"
+                )
+                for iid in ("IND-02", "IND-04", "IND-05", "IND-07", "IND-08", "IND-09", "IND-10"):
+                    conn.execute("INSERT INTO indicators VALUES (?)", (iid,))
+                conn.execute("CREATE TABLE events (event_id TEXT PRIMARY KEY)")
+                conn.commit()
+
+            snap_file = Path(td) / "scored.json"
+            snap_file.write_text(json.dumps(snap), encoding="utf-8")
+
+            # Run 1: no prior history yet
+            fc1 = run_forecast(snapshot_path=snap_file, db_path=db_file, config=LLMConfig(provider="none"))
+            self.assertEqual(fc1["prior_forecast_resolution"]["cumulative"]["runs_evaluated"], 0)
+            self.assertIsNone(fc1["prior_forecast_resolution"]["latest_resolution"])
+
+            # Run 2: resolves Run 1 deterministically and surfaces history
+            snap2 = _sample_scored_snapshot()
+            snap2["snapshot_id"] = "snap_2026-12-27T00:00:00Z"
+            snap2["generated_at"] = "2026-12-27T00:00:00Z"
+            # Push UNRATE above confirming threshold so at least one signal resolves as met
+            snap2["indicators"][0]["sub_series"][0]["current_value"] = 4.6
+            snap2["indicators"][0]["sub_series"][0]["history_points"].extend(
+                [{"date": "2026-12-01", "value": 4.6}, {"date": "2026-12-27", "value": 4.6}]
+            )
+            snap_file2 = Path(td) / "scored2.json"
+            snap_file2.write_text(json.dumps(snap2), encoding="utf-8")
+
+            fc2 = run_forecast(snapshot_path=snap_file2, db_path=db_file, config=LLMConfig(provider="none"))
+            tr = fc2["prior_forecast_resolution"]
+            self.assertEqual(tr["cumulative"]["runs_evaluated"], 1)
+            self.assertEqual(len(tr["history"]), 1)
+            self.assertEqual(tr["latest_resolution"]["prior_forecast_id"], fc1["forecast_id"])
+            self.assertGreaterEqual(tr["cumulative"]["met_count"], 1)
+            self.assertGreaterEqual(tr["cumulative"]["confirming_met"], 1)
+            self.assertIsNotNone(fc2["prior_forecast_review"])
+            self.assertTrue(fc2["validation_report"]["passed"])
 
 
 if __name__ == "__main__":

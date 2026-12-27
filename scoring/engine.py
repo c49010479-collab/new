@@ -386,10 +386,31 @@ def evaluate_series(
     min_hist = cfg["min_history_by_cadence"].get(cadence, {"min_years": 5.0, "min_obs": 20})
     meets_history_gate = (span_years >= float(min_hist["min_years"])) and (n_obs >= int(min_hist["min_obs"]))
 
+    period_pct_change = (
+        round(((cur_val - float(prev["value"])) / abs(float(prev["value"]))) * 100.0, 2)
+        if prev is not None and abs(float(prev["value"])) > 1e-12
+        else None
+    )
+    outflow_cfg = cfg.get("outflow_stress_series", {}).get(sid)
+
     if cadence == "event":
         norm_mode = "fixed_anchor"
         level_pct = None
         level_stress = None  # Event count is raw candidate count; rubric sets score when LLM runs
+    elif outflow_cfg is not None:
+        norm_mode = "outflow_rate"
+        level_pct = round(compute_empirical_percentile(vals, cur_val, bad_dir), 4) if n_obs >= 3 else None
+        yoy_full = float(outflow_cfg.get("yoy_full_stress_pct", -5.0))
+        per_full = float(outflow_cfg.get("period_full_stress_pct", -2.5))
+        yoy_stress = clip(delta_1y_pct / yoy_full, 0.0, 1.0) if (delta_1y_pct is not None and delta_1y_pct < 0 and yoy_full < 0) else 0.0
+        per_stress = clip(period_pct_change / per_full, 0.0, 1.0) if (period_pct_change is not None and period_pct_change < 0 and per_full < 0) else 0.0
+        outflow_stress = max(yoy_stress, per_stress)
+        if outflow_stress > 0.0:
+            level_stress = round(outflow_stress, 4)
+        else:
+            growth_cap = float(outflow_cfg.get("growth_level_cap", 0.20))
+            base_s = piecewise_percentile_to_stress(level_pct) if level_pct is not None else 0.10
+            level_stress = round(min(base_s, growth_cap), 4)
     elif sid in fixed_anchors:
         norm_mode = "fixed_anchor"
         level_pct = round(compute_empirical_percentile(vals, cur_val, bad_dir), 4) if n_obs >= 3 else None
@@ -403,6 +424,17 @@ def evaluate_series(
         level_pct = round(compute_empirical_percentile(vals, cur_val, bad_dir), 4) if n_obs >= 3 else None
         # Conservative fallback anchor when neither 5y history nor explicit anchor exists
         level_stress = round(piecewise_percentile_to_stress(level_pct), 4) if level_pct is not None else 0.30
+
+    # Cap stale high-frequency carry-forward spikes (e.g. monthly crime series missing >180d)
+    stale_hf_days = int(cfg.get("stale_high_freq_max_age_days", 180))
+    stale_hf_cap = float(cfg.get("stale_high_freq_severity_cap", 0.35))
+    if (
+        level_stress is not None
+        and cadence in ("daily", "weekly", "monthly")
+        and is_stale
+        and age_days > stale_hf_days
+    ):
+        level_stress = round(min(level_stress, stale_hf_cap), 4)
 
     # Direction, Speed, Acceleration
     dead_band = float(cfg.get("dead_band_sigma", 0.25))
@@ -537,6 +569,7 @@ def evaluate_series(
         "observation_date": latest["obs_date"],
         "previous_value": round(float(prev["value"]), 4) if prev else None,
         "previous_date": prev["obs_date"] if prev else None,
+        "period_pct_change": period_pct_change,
         "delta_1y_abs": delta_1y_abs,
         "delta_1y_pct": delta_1y_pct,
         "delta_5y_pct": delta_5y_pct,
@@ -566,26 +599,42 @@ def evaluate_series(
 
 
 def is_component_deteriorating(
-    series_eval: Dict[str, Any], comp_cfg: Dict[str, Any], stress_thresh: float
+    series_eval: Dict[str, Any],
+    comp_cfg: Dict[str, Any],
+    stress_thresh: float,
+    extreme_stress_thresh: float = 0.75,
 ) -> bool:
     """Decoupled from static tier weights: deteriorating iff direction=='deteriorating'
-    OR (level_stress >= 0.65 and direction != 'improving'), with optional Pattern 7 guards.
+    OR (level_stress >= 0.65 and direction != 'improving')
+    OR (level_stress >= extreme_stress_thresh even on a minor off-peak bounce),
+    with optional level/outflow guards.
     """
     if series_eval.get("current_value") is None or series_eval.get("cadence") == "event":
         return False
 
-    # Pattern 7 anti-double-counting guards
+    # Level / outflow guards (Pattern 4, Pattern 7, Pattern 9)
     if "min_value_trigger" in comp_cfg:
         if float(series_eval["current_value"]) < float(comp_cfg["min_value_trigger"]):
+            return False
+    if "max_value_trigger" in comp_cfg:
+        if float(series_eval["current_value"]) > float(comp_cfg["max_value_trigger"]):
             return False
     if comp_cfg.get("require_yoy_nonpositive"):
         d1y = series_eval.get("delta_1y_pct")
         if d1y is None or float(d1y) > 0.0:
             return False
+    if comp_cfg.get("require_outflow"):
+        d1y = series_eval.get("delta_1y_pct")
+        dp = series_eval.get("period_pct_change")
+        has_outflow = (d1y is not None and float(d1y) <= -0.5) or (dp is not None and float(dp) <= -0.5)
+        if not has_outflow:
+            return False
 
     direction = series_eval.get("direction")
     stress = series_eval.get("level_stress")
     if direction == "deteriorating":
+        return True
+    if stress is not None and float(stress) >= extreme_stress_thresh:
         return True
     if stress is not None and float(stress) >= stress_thresh and direction != "improving":
         return True
@@ -597,6 +646,7 @@ def evaluate_patterns(
 ) -> List[Dict[str, Any]]:
     """Evaluate all 10 Section 8 warning patterns with anti-double-counting and gating."""
     stress_thresh = float(cfg.get("level_stress_deteriorating_threshold", 0.65))
+    extreme_stress_thresh = float(cfg.get("extreme_level_stress_threshold", 0.75))
     results: List[Dict[str, Any]] = []
 
     # First pass: evaluate Patterns 1..9, then Pattern 10 (needs count of triggered 1..9)
@@ -628,8 +678,8 @@ def evaluate_patterns(
                 ev = series_by_id.get(cid)
                 if ev is None:
                     continue
-                det = is_component_deteriorating(ev, comp, stress_thresh)
-                if chosen_eval is None or (det and not chosen_det):
+                det = is_component_deteriorating(ev, comp, stress_thresh, extreme_stress_thresh)
+                if chosen_eval is None or (chosen_eval.get("current_value") is None and ev.get("current_value") is not None) or (det and not chosen_det):
                     chosen_eval = ev
                     chosen_det = det
                     if det:
@@ -880,6 +930,28 @@ def run_scoring(
             tags = []
         for t in tags:
             event_counts_by_ind[t] = event_counts_by_ind.get(t, 0) + 1
+
+    # Cross-series banking check: falling uninsured deposit share DURING aggregate deposit outflows = uninsured flight (stress, not improvement)
+    dep_q = series_by_id.get("fdic_total_deposits_tril")
+    dep_w = series_by_id.get("fred_weekly_bank_deposits")
+    unins = series_by_id.get("fdic_uninsured_dep_share")
+    if unins is not None and unins.get("current_value") is not None and unins.get("previous_value") is not None:
+        q_outflow = dep_q is not None and (
+            (dep_q.get("delta_1y_pct") is not None and float(dep_q["delta_1y_pct"]) <= -1.0)
+            or (dep_q.get("period_pct_change") is not None and float(dep_q["period_pct_change"]) <= -0.75)
+        )
+        w_outflow = dep_w is not None and (
+            (dep_w.get("delta_1y_pct") is not None and float(dep_w["delta_1y_pct"]) <= -1.0)
+            or (dep_w.get("period_pct_change") is not None and float(dep_w["period_pct_change"]) <= -0.75)
+        )
+        unins_drop = float(unins["current_value"]) - float(unins["previous_value"])
+        if (q_outflow or w_outflow) and unins_drop <= -0.5:
+            unins["direction"] = "deteriorating"
+            if unins.get("level_stress") is not None:
+                unins["level_stress"] = round(clip(float(unins["level_stress"]) + 0.25), 4)
+            unins["speed"] = round(max(float(unins.get("speed", 0.0)), clip(abs(unins_drop) / 3.0)), 4)
+            unins["reporting_status"] = "actual_deterioration"
+            unins["reporting_notes"] = "Uninsured deposit share fell during aggregate deposit outflows (uninsured flight)."
 
     # Build co-movement map and evaluate 10 Section 8 warning patterns
     co_map = build_co_movement_map(cfg, series_by_id)
