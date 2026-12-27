@@ -655,6 +655,7 @@
   }
 
   function selectItem(type, id, openDrawer) {
+    if (openDrawer && usesDrawer() && !state.inspectorOpen && !state.drawerReturnFocus) state.drawerReturnFocus = document.activeElement;
     state.selected = { type, id };
     renderWatchlist();
     renderPatterns();
@@ -1463,7 +1464,7 @@
     state.inspectorOpen = Boolean(open) && usesDrawer();
     if (!sheet || !backdrop) return;
     if (state.inspectorOpen) {
-      if (!wasOpen) state.drawerReturnFocus = document.activeElement;
+      if (!wasOpen && !state.drawerReturnFocus) state.drawerReturnFocus = document.activeElement;
       sheet.hidden = false; backdrop.hidden = false;
       sheet.classList.remove("hidden"); backdrop.classList.remove("hidden");
       document.body.classList.add("drawer-open");
