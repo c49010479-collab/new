@@ -411,6 +411,12 @@ body.drawer-open {
 }
 
 .pattern-row {
+  width: 100%;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  appearance: none;
+  -webkit-appearance: none;
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
