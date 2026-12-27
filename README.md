@@ -36,6 +36,7 @@ npm run build
 python3 scoring/test_scoring.py
 python3 -m unittest forecaster.test_forecaster
 python3 -m unittest pipeline.test_events
+python3 -m unittest pipeline.test_information_environment
 python3 qa/run_qa_checks.py
 ```
 
@@ -70,3 +71,6 @@ The methodology, source registry, indicator dictionary, event-review rubric, dat
 ## Information environment and claim verification
 
 See [the information-environment methodology](methodology/information_environment.md) and [claim assessment rubric](methodology/claim_assessment_rubric.md). This research extension separates narrative diffusion, source profiles and claim evidence. Virality is not truth; source reputation is not a claim verdict; the ordinal evidence-strength score is not a probability. It remains in shadow/research mode and is excluded from the priority risk composite pending validation.
+
+
+**Verification note:** the branch includes regression tests for event classification, schema migration and the claim-evidence schema. GitHub Actions did not report a run for the latest branch commit at the time this draft was prepared; run the test commands above in the repository environment before merging. The research documents and empty schema tables do not constitute a populated or validated social-media dataset.
