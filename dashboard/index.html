@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>US Indicator-Based Forecasting Monitor</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-bar-main">
+        <div>
+          <div class="eyebrow">UNITED STATES · EARLY-WARNING ANALYTICAL MONITOR</div>
+          <h1>Indicator-Based Forecasting Monitor</h1>
+        </div>
+        <div class="header-meta" id="header-meta"></div>
+      </div>
+      <nav class="view-nav" id="view-nav" aria-label="Dashboard views">
+        <button type="button" class="view-tab active" data-view="brief" aria-current="page">Brief</button>
+        <button type="button" class="view-tab" data-view="methodology">Methodology &amp; Sources</button>
+      </nav>
+      <div class="disclaimer-bar" id="disclaimer-bar">
+        Analytical monitor only — scores measure structural vulnerability and momentum, not probabilities or predictions of collapse.
+      </div>
+    </header>
+
+    <main class="main-content" id="view-brief">
+      <!-- Three Separate 0-100 Score Cards (Never Combined) -->
+      <section class="scores-strip" aria-label="System scores">
+        <div class="section-header-row">
+          <h2>Three Separate System Scores (0–100)</h2>
+          <span class="subtle-note">Never combined into a single index · Tap any card for breakdown</span>
+        </div>
+        <div class="score-cards-grid" id="score-cards-grid"></div>
+        <div class="score-drawer hidden" id="score-drawer"></div>
+      </section>
+
+      <!-- Sample B: Two-Column Compact Analyst Monitor -->
+      <div class="console-grid">
+        <div class="console-primary">
+          <!-- Three-Series Comparison Chart -->
+          <section class="panel" aria-label="Indicator comparison chart">
+            <div class="panel-header">
+              <div>
+                <h3>Multi-Indicator Trend Comparison</h3>
+                <p class="panel-sub">Normalized 0–100 scale across selected indicators (or raw single-series view)</p>
+              </div>
+              <div class="chart-controls" id="chart-controls"></div>
+            </div>
+            <div class="comparison-chart-wrap" id="comparison-chart"></div>
+          </section>
+
+          <!-- Warning Patterns (Section 8) -->
+          <section class="panel" aria-label="Warning patterns">
+            <div class="panel-header">
+              <div>
+                <h3>Simultaneous-Deterioration Warning Patterns</h3>
+                <p class="panel-sub">10 cross-system rules · Click any pattern to inspect components</p>
+              </div>
+              <div class="segmented" id="pattern-filter-seg">
+                <button type="button" class="seg-btn active" data-filter="active">Active &amp; Watch</button>
+                <button type="button" class="seg-btn" data-filter="all">All 10</button>
+              </div>
+            </div>
+            <div class="patterns-list" id="patterns-list"></div>
+          </section>
+
+          <!-- Scenarios & Causal Chains (Layer 3) -->
+          <section class="panel" aria-label="Forecast scenarios">
+            <div class="panel-header">
+              <div>
+                <h3>Grounded Scenarios &amp; Causal Chains</h3>
+                <p class="panel-sub" id="scenarios-sub">Qualitative likelihood bands &amp; deterministic confidence caps</p>
+              </div>
+              <div class="segmented" id="scenario-horizon-seg">
+                <button type="button" class="seg-btn active" data-horizon="all">All</button>
+                <button type="button" class="seg-btn" data-horizon="short_term_1_3m">1–3m</button>
+                <button type="button" class="seg-btn" data-horizon="medium_term_3_12m">3–12m</button>
+              </div>
+            </div>
+            <div id="scenarios-body"></div>
+          </section>
+
+          <!-- Filterable Watchlist Table (15 -> 125 Scalable) -->
+          <section class="panel" aria-label="Indicator watchlist">
+            <div class="panel-header watchlist-header">
+              <div>
+                <h3>Indicator Watchlist</h3>
+                <p class="panel-sub" id="watchlist-sub">Priority 15 watchlist (expandable to 125) · Click any row to inspect</p>
+              </div>
+              <div class="segmented" id="watchlist-scope-seg">
+                <button type="button" class="seg-btn active" data-scope="priority15">Priority 15</button>
+                <button type="button" class="seg-btn" data-scope="all">All Loaded</button>
+              </div>
+            </div>
+
+            <div class="filter-bar">
+              <input type="search" id="filter-search" placeholder="Search indicator or series…" aria-label="Search indicators" />
+              <select id="filter-tier" aria-label="Filter by tier">
+                <option value="all">All Tiers (1–6)</option>
+                <option value="1">Tier 1</option>
+                <option value="2">Tier 2</option>
+                <option value="3">Tier 3</option>
+                <option value="4">Tier 4</option>
+                <option value="5">Tier 5</option>
+                <option value="6">Tier 6</option>
+              </select>
+              <select id="filter-direction" aria-label="Filter by direction">
+                <option value="all">All Directions</option>
+                <option value="deteriorating">Deteriorating</option>
+                <option value="stable">Stable</option>
+                <option value="improving">Improving</option>
+                <option value="unknown">Unknown / Awaiting</option>
+              </select>
+              <select id="filter-quality" aria-label="Filter by reliability or staleness">
+                <option value="all">All Reliability</option>
+                <option value="stale">Stale Only</option>
+                <option value="low">Low Reliability</option>
+                <option value="awaiting">Awaiting Rubric</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table class="watchlist-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Indicator</th>
+                    <th class="num">Current</th>
+                    <th>Trend</th>
+                    <th class="num">1Y / 5Y</th>
+                    <th>Status</th>
+                    <th>Measure Confidence</th>
+                    <th>Sev · Sys · Urg</th>
+                  </tr>
+                </thead>
+                <tbody id="watchlist-tbody"></tbody>
+              </table>
+            </div>
+            <div class="table-foot-note hidden" id="table-foot-note"></div>
+          </section>
+        </div>
+
+        <!-- Sticky Click-to-Inspect Detail Panel -->
+        <aside class="console-inspector" id="inspector-panel" aria-label="Detail inspector">
+          <div class="inspector-sticky" id="inspector-content"></div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="main-content hidden" id="view-methodology">
+      <div id="methodology-root"></div>
+    </main>
+  </div>
+
+  <!-- Optional local file:// data wrapper; falls back to fetch('./data/latest.json') -->
+  <script src="./data/latest.js"></script>
+  <script src="./app.js"></script>
+  <script src="./methodology.js"></script>
+</body>
+</html>

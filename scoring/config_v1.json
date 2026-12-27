@@ -1,0 +1,766 @@
+{
+  "spec_version": "1.0.0",
+  "dead_band_sigma": 0.25,
+  "speed_scale_sigma": 2.5,
+  "accel_threshold_sigma": 0.25,
+  "accel_scale_sigma": 2.0,
+  "level_stress_deteriorating_threshold": 0.65,
+  "fbi_min_coverage_pct": 85.0,
+  "fbi_coverage_jump_pp": 3.0,
+  "event_urgency_boost_cap": 25.0,
+  "staleness_days_by_cadence": {
+    "daily": 14,
+    "weekly": 28,
+    "monthly": 75,
+    "quarterly": 185,
+    "annual": 450,
+    "biennial": 400,
+    "event": 35
+  },
+  "min_history_by_cadence": {
+    "daily": {
+      "min_years": 5.0,
+      "min_obs": 200
+    },
+    "weekly": {
+      "min_years": 5.0,
+      "min_obs": 200
+    },
+    "monthly": {
+      "min_years": 5.0,
+      "min_obs": 60
+    },
+    "quarterly": {
+      "min_years": 5.0,
+      "min_obs": 20
+    },
+    "annual": {
+      "min_years": 5.0,
+      "min_obs": 5
+    },
+    "biennial": {
+      "min_years": 5.0,
+      "min_obs": 5
+    },
+    "event": {
+      "min_years": 5.0,
+      "min_obs": 60
+    }
+  },
+  "tier_weights": {
+    "1": {
+      "w_sev": 1.0,
+      "w_sys": 1.0,
+      "w_urg": 1.0,
+      "label": "critical"
+    },
+    "2": {
+      "w_sev": 0.85,
+      "w_sys": 0.85,
+      "w_urg": 0.8,
+      "label": "very_high"
+    },
+    "3": {
+      "w_sev": 0.7,
+      "w_sys": 0.7,
+      "w_urg": 0.65,
+      "label": "high"
+    },
+    "4": {
+      "w_sev": 0.55,
+      "w_sys": 0.55,
+      "w_urg": 0.55,
+      "label": "moderate_high"
+    },
+    "5": {
+      "w_sev": 0.45,
+      "w_sys": 0.45,
+      "w_urg": 0.45,
+      "label": "moderate"
+    },
+    "6": {
+      "w_sev": 0.35,
+      "w_sys": 0.35,
+      "w_urg": 0.35,
+      "label": "monitoring"
+    }
+  },
+  "indicator_domain_map": {
+    "IND-01": "social_cohesion_and_safety",
+    "IND-02": "social_cohesion_and_safety",
+    "IND-03": "social_cohesion_and_safety",
+    "IND-04": "ethical_and_civic_integrity",
+    "IND-05": "ethical_and_civic_integrity",
+    "IND-06": "government_and_institutions",
+    "IND-07": "government_and_institutions",
+    "IND-08": "government_and_institutions",
+    "IND-09": "household_and_business_economy",
+    "IND-10": "financial_system",
+    "IND-11": "financial_system",
+    "IND-12": "financial_system",
+    "IND-13": "household_and_business_economy",
+    "IND-14": "financial_system",
+    "IND-15": "ethical_and_civic_integrity",
+    "SUP-01": "social_cohesion_and_safety",
+    "SUP-02": "financial_system",
+    "SUP-03": "social_cohesion_and_safety",
+    "SUP-04": "government_and_institutions",
+    "SUP-05": "household_and_business_economy"
+  },
+  "domain_attention_weights": {
+    "social_cohesion_and_safety": 0.25,
+    "ethical_and_civic_integrity": 0.15,
+    "financial_system": 0.2,
+    "government_and_institutions": 0.2,
+    "household_and_business_economy": 0.2
+  },
+  "fixed_anchors": {
+    "fred_hy_oas_spread": {
+      "worse_direction": "up",
+      "points": [
+        [
+          2.5,
+          0.05
+        ],
+        [
+          3.0,
+          0.15
+        ],
+        [
+          4.0,
+          0.35
+        ],
+        [
+          5.0,
+          0.55
+        ],
+        [
+          6.5,
+          0.8
+        ],
+        [
+          8.0,
+          1.0
+        ]
+      ],
+      "reason": "FRED holds ~3y of ICE BofA HY OAS; anchored to US historical OAS norms"
+    },
+    "fdic_failures_trailing_4q": {
+      "worse_direction": "up",
+      "points": [
+        [
+          0,
+          0.0
+        ],
+        [
+          1,
+          0.2
+        ],
+        [
+          2,
+          0.3
+        ],
+        [
+          4,
+          0.5
+        ],
+        [
+          7,
+          0.72
+        ],
+        [
+          10,
+          0.9
+        ],
+        [
+          15,
+          1.0
+        ]
+      ],
+      "reason": "Discrete bank-failure count anchored to US banking stress regimes"
+    },
+    "uscourts_business_bankruptcies_12m": {
+      "worse_direction": "up",
+      "points": [
+        [
+          12000,
+          0.1
+        ],
+        [
+          16000,
+          0.25
+        ],
+        [
+          22000,
+          0.5
+        ],
+        [
+          27000,
+          0.7
+        ],
+        [
+          35000,
+          0.9
+        ],
+        [
+          45000,
+          1.0
+        ]
+      ],
+      "reason": "3 annual/quarterly points stored; anchored to US Courts Table F-2 2015-2026 range"
+    },
+    "ic3_charity_complaints": {
+      "worse_direction": "up",
+      "points": [
+        [
+          200,
+          0.15
+        ],
+        [
+          500,
+          0.35
+        ],
+        [
+          700,
+          0.5
+        ],
+        [
+          1200,
+          0.75
+        ],
+        [
+          2000,
+          1.0
+        ]
+      ],
+      "reason": "Single annual IC3 baseline stored; anchored until multi-year IC3 archive is added"
+    },
+    "doj_charity_releases_total": {
+      "worse_direction": "up",
+      "points": [
+        [
+          0,
+          0.05
+        ],
+        [
+          1,
+          0.2
+        ],
+        [
+          2,
+          0.35
+        ],
+        [
+          4,
+          0.6
+        ],
+        [
+          7,
+          0.85
+        ],
+        [
+          10,
+          1.0
+        ]
+      ],
+      "reason": "Monthly DOJ charity enforcement count (<5y history)"
+    },
+    "fbi_hate_crime_incidents": {
+      "worse_direction": "up",
+      "points": [
+        [
+          6000,
+          0.2
+        ],
+        [
+          8500,
+          0.45
+        ],
+        [
+          11500,
+          0.72
+        ],
+        [
+          14000,
+          0.9
+        ],
+        [
+          16000,
+          1.0
+        ]
+      ],
+      "reason": "2 annual observations stored; anchored to FBI national hate crime series"
+    },
+    "hud_pit_homeless_total": {
+      "worse_direction": "up",
+      "points": [
+        [
+          500000,
+          0.2
+        ],
+        [
+          580000,
+          0.4
+        ],
+        [
+          650000,
+          0.6
+        ],
+        [
+          750000,
+          0.82
+        ],
+        [
+          850000,
+          1.0
+        ]
+      ],
+      "reason": "4 PIT observations stored; anchored to 2016-2026 HUD PIT range"
+    },
+    "giving_usa_total_bil": {
+      "worse_direction": "down",
+      "points": [
+        [
+          450,
+          0.85
+        ],
+        [
+          520,
+          0.6
+        ],
+        [
+          580,
+          0.35
+        ],
+        [
+          620,
+          0.2
+        ],
+        [
+          680,
+          0.05
+        ]
+      ],
+      "reason": "3 annual Giving USA totals stored"
+    },
+    "gallup_tv_news_conf_pct": {
+      "worse_direction": "down",
+      "points": [
+        [
+          5,
+          0.95
+        ],
+        [
+          10,
+          0.82
+        ],
+        [
+          16,
+          0.6
+        ],
+        [
+          25,
+          0.35
+        ],
+        [
+          35,
+          0.1
+        ]
+      ],
+      "reason": "5 annual points (<5y span); anchored to Gallup news confidence range"
+    },
+    "pew_trust_govt_pct": {
+      "worse_direction": "down",
+      "points": [
+        [
+          10,
+          0.95
+        ],
+        [
+          17,
+          0.8
+        ],
+        [
+          24,
+          0.6
+        ],
+        [
+          35,
+          0.35
+        ],
+        [
+          50,
+          0.1
+        ]
+      ],
+      "reason": "5 Pew waves (2021-2025, <5y span); anchored to Pew 1958-2025 historical norms"
+    },
+    "fdic_tier1_leverage_ratio": {
+      "worse_direction": "down",
+      "points": [
+        [
+          4.0,
+          1.0
+        ],
+        [
+          5.0,
+          0.85
+        ],
+        [
+          6.5,
+          0.6
+        ],
+        [
+          7.5,
+          0.4
+        ],
+        [
+          8.5,
+          0.22
+        ],
+        [
+          9.5,
+          0.05
+        ]
+      ],
+      "reason": "Anchored to FDIC Prompt Corrective Action regulatory capital floors (5.0% well-capitalized, 4.0% adequate) so healthy-range post-2010 wiggles do not trigger false alarms"
+    },
+    "fdic_equity_to_assets": {
+      "worse_direction": "down",
+      "points": [
+        [
+          5.0,
+          1.0
+        ],
+        [
+          6.5,
+          0.8
+        ],
+        [
+          8.0,
+          0.55
+        ],
+        [
+          9.5,
+          0.25
+        ],
+        [
+          11.0,
+          0.05
+        ]
+      ],
+      "reason": "Anchored to historical US banking equity-to-assets norms alongside FDIC Tier-1 leverage floor"
+    }
+  },
+  "patterns": [
+    {
+      "pattern_id": "pat_01",
+      "pattern_number": 1,
+      "name": "Social cohesion & public-order crisis",
+      "description": "Racial/interpersonal distrust + political violence + declining police confidence",
+      "components": [
+        {
+          "label": "Interpersonal/racial trust",
+          "indicator_id": "IND-01",
+          "series_id": "gss_trust_pct"
+        },
+        {
+          "label": "Political violence & intimidation",
+          "indicator_id": "IND-02",
+          "series_id": "event_pol_violence_count"
+        },
+        {
+          "label": "Confidence in police",
+          "indicator_id": "SUP-01",
+          "series_id": "gallup_police_conf_pct"
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat_02",
+      "pattern_number": 2,
+      "name": "Civic trust deterioration",
+      "description": "Fraud complaints + charity enforcement abuse + declining donations/volunteering",
+      "components": [
+        {
+          "label": "Charity fraud complaints (IC3)",
+          "indicator_id": "IND-05",
+          "series_id": "ic3_charity_complaints"
+        },
+        {
+          "label": "DOJ charity-fraud enforcement",
+          "indicator_id": "IND-05",
+          "series_id": "doj_charity_releases_total"
+        },
+        {
+          "label": "Charitable giving & volunteering",
+          "indicator_id": "IND-15",
+          "series_id": "cps_formal_volunteering_pct"
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat_03",
+      "pattern_number": 3,
+      "name": "Economic & household financial crisis",
+      "description": "Unemployment + household debt delinquency + business bankruptcies",
+      "components": [
+        {
+          "label": "Unemployment rate (U-3)",
+          "indicator_id": "IND-09",
+          "series_id": "bls_unemployment_rate"
+        },
+        {
+          "label": "Household 90+ day delinquency",
+          "indicator_id": "IND-10",
+          "series_id": "nyfed_delinq_all_90p"
+        },
+        {
+          "label": "Business bankruptcies (12m)",
+          "indicator_id": "IND-13",
+          "series_id": "uscourts_business_bankruptcies_12m"
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat_04",
+      "pattern_number": 4,
+      "name": "Potential systemic banking crisis",
+      "description": "Deposit outflows + uninsured/liquidity stress + bank failures",
+      "components": [
+        {
+          "label": "Bank total deposits",
+          "indicator_id": "IND-11",
+          "series_id": "fdic_total_deposits_tril"
+        },
+        {
+          "label": "Uninsured deposit share",
+          "indicator_id": "IND-11",
+          "series_id": "fdic_uninsured_dep_share"
+        },
+        {
+          "label": "Bank failures (trailing 4Q)",
+          "indicator_id": "IND-11",
+          "series_id": "fdic_failures_trailing_4q"
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat_05",
+      "pattern_number": 5,
+      "name": "Institutional crisis",
+      "description": "Constitutional noncompliance + judicial distrust + federal-state conflict",
+      "components": [
+        {
+          "label": "Constitutional compliance",
+          "indicator_id": "IND-08",
+          "series_id": "event_const_compliance_count"
+        },
+        {
+          "label": "Judicial confidence (SCOTUS)",
+          "indicator_id": "IND-06",
+          "series_id": "gallup_scotus_conf_pct"
+        },
+        {
+          "label": "Federal-state cooperation",
+          "indicator_id": "IND-07",
+          "series_id": "event_fed_state_count"
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat_06",
+      "pattern_number": 6,
+      "name": "Local community deterioration",
+      "description": "Violent crime + homelessness + business closures",
+      "components": [
+        {
+          "label": "Violent crime rate (cov >= 85%)",
+          "indicator_id": "IND-03",
+          "series_id": "fbi_violent_crime_rate"
+        },
+        {
+          "label": "Homelessness (HUD PIT)",
+          "indicator_id": "SUP-03",
+          "series_id": "hud_pit_homeless_total"
+        },
+        {
+          "label": "Business failures / exits",
+          "indicator_id": "IND-13",
+          "series_id": "uscourts_business_bankruptcies_12m"
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat_07",
+      "pattern_number": 7,
+      "name": "Household living-standard deterioration",
+      "description": "Inflation + real wage stagnation + mortgage/housing distress",
+      "components": [
+        {
+          "label": "CPI-U YoY inflation",
+          "indicator_id": "SUP-05",
+          "series_id": "bls_cpi_u_yoy_pct",
+          "min_value_trigger": 3.5
+        },
+        {
+          "label": "Real hourly earnings",
+          "indicator_id": "IND-09",
+          "series_id": "bls_real_hourly_earnings",
+          "require_yoy_nonpositive": true
+        },
+        {
+          "label": "Mortgage 90+ day delinquency",
+          "indicator_id": "IND-10",
+          "series_id": "nyfed_delinq_mortgage_90p"
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat_08",
+      "pattern_number": 8,
+      "name": "Democratic legitimacy vulnerability",
+      "description": "Misinformation + political hostility + election administration distrust",
+      "components": [
+        {
+          "label": "Misinformation & press trust",
+          "indicator_id": "IND-04",
+          "series_id": "gallup_tv_news_conf_pct"
+        },
+        {
+          "label": "Political violence / hostility",
+          "indicator_id": "IND-02",
+          "series_id": "event_pol_violence_count"
+        },
+        {
+          "label": "Trust in election administration",
+          "indicator_id": "SUP-04",
+          "series_id": "gallup_election_trust_pct"
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat_09",
+      "pattern_number": 9,
+      "name": "Fiscal sustainability concerns",
+      "description": "Government debt/interest load + rising 10-yr bond yields + weak real GDP growth",
+      "components": [
+        {
+          "label": "Net interest % of receipts",
+          "indicator_id": "IND-14",
+          "series_id": "treasury_interest_pct_receipts"
+        },
+        {
+          "label": "10-year Treasury yield",
+          "indicator_id": "IND-14",
+          "series_id": "treasury_10y_yield"
+        },
+        {
+          "label": "Real GDP growth",
+          "indicator_id": "SUP-05",
+          "series_id": "fred_real_gdp_growth"
+        }
+      ]
+    },
+    {
+      "pattern_id": "pat_10",
+      "pattern_number": 10,
+      "name": "Potential cascading national crisis",
+      "description": "Social distrust + economic distress + institutional paralysis (cascading if >=2 of Patterns 1-9 triggered)",
+      "is_cascading_pattern": true,
+      "components": [
+        {
+          "label": "Social/institutional distrust",
+          "indicator_id": "IND-01",
+          "series_id": "gss_trust_pct",
+          "alt_series_ids": [
+            "pew_trust_govt_pct"
+          ]
+        },
+        {
+          "label": "Economic/household distress",
+          "indicator_id": "IND-13",
+          "series_id": "uscourts_business_bankruptcies_12m",
+          "alt_series_ids": [
+            "bls_unemployment_rate",
+            "nyfed_delinq_all_90p"
+          ]
+        },
+        {
+          "label": "Institutional paralysis",
+          "indicator_id": "IND-08",
+          "series_id": "event_const_compliance_count",
+          "alt_series_ids": [
+            "event_fed_state_count"
+          ]
+        }
+      ]
+    }
+  ],
+  "stale_urgency_decay": 0.25,
+  "indicator_blends": {
+    "IND-11": {
+      "mode": "weighted_with_stress_floor",
+      "max_component_weight": 0.35,
+      "components": [
+        {
+          "series_id": "fdic_total_deposits_tril",
+          "weight": 0.25
+        },
+        {
+          "series_id": "fdic_uninsured_dep_share",
+          "weight": 0.35
+        },
+        {
+          "series_id": "fdic_failures_trailing_4q",
+          "weight": 0.3
+        },
+        {
+          "series_id": "fdic_core_dep_share",
+          "weight": 0.1
+        }
+      ],
+      "reason": "Prevents nominal deposit growth from masking rising bank failures and uninsured deposit concentration"
+    },
+    "IND-09": {
+      "mode": "weighted_with_stress_floor",
+      "max_component_weight": 0.25,
+      "components": [
+        {
+          "series_id": "bls_unemployment_rate",
+          "weight": 0.4
+        },
+        {
+          "series_id": "bls_u6_underemployment",
+          "weight": 0.2
+        },
+        {
+          "series_id": "bls_real_hourly_earnings",
+          "weight": 0.2
+        },
+        {
+          "series_id": "fred_median_weekly_real_earnings",
+          "weight": 0.2
+        }
+      ],
+      "reason": "Captures both employment slack and real wage purchasing-power erosion in one indicator score"
+    },
+    "IND-12": {
+      "mode": "weighted_mean",
+      "max_component_weight": 0.0,
+      "components": [
+        {
+          "series_id": "fdic_tier1_leverage_ratio",
+          "weight": 0.65
+        },
+        {
+          "series_id": "fdic_equity_to_assets",
+          "weight": 0.35
+        }
+      ],
+      "reason": "Combines regulatory Tier-1 leverage ratio with total equity-to-assets cushion"
+    }
+  },
+  "healthy_level_urgency_floor": 0.4,
+  "healthy_level_urgency_min_mult": 0.2
+}

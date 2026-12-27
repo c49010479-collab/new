@@ -1,0 +1,573 @@
+{
+  "schema_version": "1.0.0",
+  "forecast_id": "fc_2026-12-27T02:31:41Z",
+  "snapshot_id": "snap_2026-12-27T02:31:26Z",
+  "generated_at": "2026-12-27T02:31:41Z",
+  "generation_mode": "deterministic_fallback",
+  "provider_meta": {
+    "provider": "none",
+    "model": null,
+    "prompt_version": "forecast_prompt_v1.0.0",
+    "temperature": 0.2
+  },
+  "disclaimer": "Analytical monitoring output only. Scores reflect structural vulnerability and momentum, not probabilities of collapse.",
+  "executive_summary": {
+    "text": "Across 15 priority indicators, 8 are currently deteriorating, with 0 warning patterns triggered and 5 on watch. Highest short-term urgency is Bank deposits and liquidity (IND-11, urgency 25.3). Highest structural severity is Interpersonal and racial trust (IND-01, severity 92.2). 4 event-scored indicators are awaiting an LLM rubric provider and are excluded from automated alarms.",
+    "evidence_citation_ids": [
+      "cit_01",
+      "cit_02",
+      "cit_03",
+      "cit_04",
+      "cit_05",
+      "cit_06",
+      "cit_07"
+    ]
+  },
+  "prior_forecast_review": {
+    "prior_forecast_id": "fc_2026-12-27T02:14:41Z",
+    "summary": "Prior forecast signals resolved deterministically: 0 met, 0 not met, 16 pending.",
+    "met_count": 0,
+    "not_met_count": 0,
+    "pending_count": 16
+  },
+  "watch_priorities": {
+    "realtime_emergency": [
+      {
+        "indicator_id": "IND-11",
+        "name": "Bank deposits and liquidity",
+        "urgency_score": 25.3,
+        "direction": "deteriorating",
+        "reason": "Direction is deteriorating with urgency 25.3/100."
+      },
+      {
+        "indicator_id": "IND-13",
+        "name": "Business failures and bankruptcies",
+        "urgency_score": 23.0,
+        "direction": "deteriorating",
+        "reason": "Direction is deteriorating with urgency 23.0/100."
+      },
+      {
+        "indicator_id": "IND-14",
+        "name": "Government debt sustainability",
+        "urgency_score": 22.2,
+        "direction": "deteriorating",
+        "reason": "Direction is deteriorating with urgency 22.2/100."
+      }
+    ],
+    "long_term_deterioration": [
+      {
+        "indicator_id": "IND-01",
+        "name": "Interpersonal and racial trust",
+        "severity_score": 92.2,
+        "direction": "deteriorating",
+        "reason": "Structural severity 92.2/100 (reliability: medium_high)."
+      },
+      {
+        "indicator_id": "IND-14",
+        "name": "Government debt sustainability",
+        "severity_score": 86.7,
+        "direction": "deteriorating",
+        "reason": "Structural severity 86.7/100 (reliability: high)."
+      },
+      {
+        "indicator_id": "IND-06",
+        "name": "Trust in government and courts",
+        "severity_score": 75.2,
+        "direction": "deteriorating",
+        "reason": "Structural severity 75.2/100 (reliability: medium_high)."
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "scenario_id": "sc_st_01",
+      "horizon": "short_term_1_3m",
+      "title": "Economic & household financial crisis stress continuation",
+      "narrative": "Pattern pat_03 (Economic & household financial crisis) is currently watch. Unemployment and real wage growth (IND-09) stands at 4.0 (stable). Household debt delinquency (IND-10) stands at 3.26 (deteriorating). Business failures and bankruptcies (IND-13) stands at 27054.0 (deteriorating).",
+      "likelihood_band": "moderate",
+      "confidence": {
+        "llm_proposed_band": "moderate",
+        "final_band": "moderate",
+        "capped": false,
+        "cap_reasons": [
+          "IND-13 carries Layer 1/2 confidence_cap=moderate"
+        ]
+      },
+      "depends_on_indicators": [
+        "IND-09",
+        "IND-10",
+        "IND-13"
+      ],
+      "depends_on_patterns": [
+        "pat_03"
+      ],
+      "evidence_citation_ids": [
+        "cit_08",
+        "cit_09",
+        "cit_10",
+        "cit_11"
+      ],
+      "confirming_signals": [
+        {
+          "signal_id": "sig_st1_c1",
+          "kind": "confirming",
+          "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-09",
+          "series_id": "bls_unemployment_rate",
+          "operator": ">=",
+          "target_value": 4.25,
+          "consecutive_periods": 2,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        },
+        {
+          "signal_id": "sig_st1_c2",
+          "kind": "confirming",
+          "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-10",
+          "series_id": "nyfed_delinq_all_90p",
+          "operator": ">=",
+          "target_value": 3.51,
+          "consecutive_periods": 2,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        },
+        {
+          "signal_id": "sig_st1_c3",
+          "kind": "confirming",
+          "label": "US Courts Business Bankruptcy Filings (12-Month Total) reaches or exceeds 28406.7 filings",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-13",
+          "series_id": "uscourts_business_bankruptcies_12m",
+          "operator": ">=",
+          "target_value": 28406.7,
+          "consecutive_periods": 2,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        }
+      ],
+      "falsifying_signals": [
+        {
+          "signal_id": "sig_st1_f1",
+          "kind": "falsifying",
+          "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-09",
+          "series_id": "bls_unemployment_rate",
+          "operator": "<=",
+          "target_value": 3.75,
+          "consecutive_periods": 1,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        },
+        {
+          "signal_id": "sig_st1_f2",
+          "kind": "falsifying",
+          "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-10",
+          "series_id": "nyfed_delinq_all_90p",
+          "operator": "<=",
+          "target_value": 3.01,
+          "consecutive_periods": 1,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        },
+        {
+          "signal_id": "sig_st1_f3",
+          "kind": "falsifying",
+          "label": "US Courts Business Bankruptcy Filings (12-Month Total) falls to or below 25701.3 filings",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-13",
+          "series_id": "uscourts_business_bankruptcies_12m",
+          "operator": "<=",
+          "target_value": 25701.3,
+          "consecutive_periods": 1,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        }
+      ]
+    },
+    {
+      "scenario_id": "sc_st_02",
+      "horizon": "short_term_1_3m",
+      "title": "Potential systemic banking crisis stress continuation",
+      "narrative": "Pattern pat_04 (Potential systemic banking crisis) is currently watch. Bank deposits and liquidity (IND-11) stands at 21.0603 (deteriorating).",
+      "likelihood_band": "moderate",
+      "confidence": {
+        "llm_proposed_band": "moderate",
+        "final_band": "low",
+        "capped": true,
+        "cap_reasons": [
+          "Deterministic fallback with sparse or conflicting signals"
+        ]
+      },
+      "depends_on_indicators": [
+        "IND-11"
+      ],
+      "depends_on_patterns": [
+        "pat_04"
+      ],
+      "evidence_citation_ids": [
+        "cit_12",
+        "cit_13"
+      ],
+      "confirming_signals": [
+        {
+          "signal_id": "sig_st2_c1",
+          "kind": "confirming",
+          "label": "FDIC Aggregate Total Deposits falls to or below 20.01 USD Trillions",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-11",
+          "series_id": "fdic_total_deposits_tril",
+          "operator": "<=",
+          "target_value": 20.01,
+          "consecutive_periods": 2,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        },
+        {
+          "signal_id": "sig_st2_pat_c",
+          "kind": "confirming",
+          "label": "Pattern pat_04 (Potential systemic banking crisis) escalates to triggered",
+          "predicate_type": "pattern_transition",
+          "pattern_id": "pat_04",
+          "target_pattern_status": "triggered",
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        }
+      ],
+      "falsifying_signals": [
+        {
+          "signal_id": "sig_st2_f1",
+          "kind": "falsifying",
+          "label": "FDIC Aggregate Total Deposits reaches or exceeds 22.11 USD Trillions",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-11",
+          "series_id": "fdic_total_deposits_tril",
+          "operator": ">=",
+          "target_value": 22.11,
+          "consecutive_periods": 1,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        },
+        {
+          "signal_id": "sig_st2_pat_f",
+          "kind": "falsifying",
+          "label": "Pattern pat_04 (Potential systemic banking crisis) returns to inactive",
+          "predicate_type": "pattern_transition",
+          "pattern_id": "pat_04",
+          "target_pattern_status": "inactive",
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        }
+      ]
+    },
+    {
+      "scenario_id": "sc_mt_03",
+      "horizon": "medium_term_3_12m",
+      "title": "Household living-standard deterioration stress continuation",
+      "narrative": "Pattern pat_07 (Household living-standard deterioration) is currently watch. Macroeconomic growth & inflation (SUP-05) stands at 4.3 (improving). Unemployment and real wage growth (IND-09) stands at 4.0 (stable). Household debt delinquency (IND-10) stands at 3.26 (deteriorating).",
+      "likelihood_band": "moderate",
+      "confidence": {
+        "llm_proposed_band": "moderate",
+        "final_band": "low",
+        "capped": true,
+        "cap_reasons": [
+          "Dependent indicators show conflicting directions (improving and deteriorating)",
+          "Deterministic fallback with sparse or conflicting signals"
+        ]
+      },
+      "depends_on_indicators": [
+        "SUP-05",
+        "IND-09",
+        "IND-10"
+      ],
+      "depends_on_patterns": [
+        "pat_07"
+      ],
+      "evidence_citation_ids": [
+        "cit_14",
+        "cit_15",
+        "cit_16",
+        "cit_17"
+      ],
+      "confirming_signals": [
+        {
+          "signal_id": "sig_st3_c1",
+          "kind": "confirming",
+          "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) falls to or below 4.05 %",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "SUP-05",
+          "series_id": "fred_real_gdp_growth",
+          "operator": "<=",
+          "target_value": 4.05,
+          "consecutive_periods": 2,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        },
+        {
+          "signal_id": "sig_st3_c2",
+          "kind": "confirming",
+          "label": "Unemployment Rate (U-3) reaches or exceeds 4.25 %",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-09",
+          "series_id": "bls_unemployment_rate",
+          "operator": ">=",
+          "target_value": 4.25,
+          "consecutive_periods": 2,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        },
+        {
+          "signal_id": "sig_st3_c3",
+          "kind": "confirming",
+          "label": "NY Fed 90+ Day Delinquency Rate (All Debt) reaches or exceeds 3.51 %",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-10",
+          "series_id": "nyfed_delinq_all_90p",
+          "operator": ">=",
+          "target_value": 3.51,
+          "consecutive_periods": 2,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        }
+      ],
+      "falsifying_signals": [
+        {
+          "signal_id": "sig_st3_f1",
+          "kind": "falsifying",
+          "label": "Real GDP Growth (Quarterly Annualized, A191RL1Q225SBEA) reaches or exceeds 4.55 %",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "SUP-05",
+          "series_id": "fred_real_gdp_growth",
+          "operator": ">=",
+          "target_value": 4.55,
+          "consecutive_periods": 1,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        },
+        {
+          "signal_id": "sig_st3_f2",
+          "kind": "falsifying",
+          "label": "Unemployment Rate (U-3) falls to or below 3.75 %",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-09",
+          "series_id": "bls_unemployment_rate",
+          "operator": "<=",
+          "target_value": 3.75,
+          "consecutive_periods": 1,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        },
+        {
+          "signal_id": "sig_st3_f3",
+          "kind": "falsifying",
+          "label": "NY Fed 90+ Day Delinquency Rate (All Debt) falls to or below 3.01 %",
+          "predicate_type": "quant_threshold",
+          "indicator_id": "IND-10",
+          "series_id": "nyfed_delinq_all_90p",
+          "operator": "<=",
+          "target_value": 3.01,
+          "consecutive_periods": 1,
+          "horizon_days": 90,
+          "due_by_date": "2027-03-27"
+        }
+      ]
+    }
+  ],
+  "causal_chains": [
+    {
+      "chain_id": "ch_01",
+      "title": "Economic & household financial crisis",
+      "confidence_band": "moderate",
+      "links": [
+        {
+          "from_indicator_id": "IND-09",
+          "to_indicator_id": "IND-10",
+          "direction": "stress",
+          "mechanism": "Co-movement tracked under Economic & household financial crisis linking Unemployment and real wage growth and Household debt delinquency.",
+          "evidence_citation_ids": [
+            "cit_08"
+          ]
+        },
+        {
+          "from_indicator_id": "IND-10",
+          "to_indicator_id": "IND-13",
+          "direction": "stress",
+          "mechanism": "Co-movement tracked under Economic & household financial crisis linking Household debt delinquency and Business failures and bankruptcies.",
+          "evidence_citation_ids": [
+            "cit_08"
+          ]
+        }
+      ]
+    },
+    {
+      "chain_id": "ch_03",
+      "title": "Household living-standard deterioration",
+      "confidence_band": "low",
+      "links": [
+        {
+          "from_indicator_id": "SUP-05",
+          "to_indicator_id": "IND-09",
+          "direction": "stress",
+          "mechanism": "Co-movement tracked under Household living-standard deterioration linking Macroeconomic growth & inflation and Unemployment and real wage growth.",
+          "evidence_citation_ids": [
+            "cit_14"
+          ]
+        },
+        {
+          "from_indicator_id": "IND-09",
+          "to_indicator_id": "IND-10",
+          "direction": "stress",
+          "mechanism": "Co-movement tracked under Household living-standard deterioration linking Unemployment and real wage growth and Household debt delinquency.",
+          "evidence_citation_ids": [
+            "cit_14"
+          ]
+        }
+      ]
+    }
+  ],
+  "evidence_citations": [
+    {
+      "citation_id": "cit_01",
+      "ref_type": "snapshot_count",
+      "field": "deteriorating_priority_count",
+      "value": 8
+    },
+    {
+      "citation_id": "cit_02",
+      "ref_type": "snapshot_count",
+      "field": "priority_count",
+      "value": 15
+    },
+    {
+      "citation_id": "cit_03",
+      "ref_type": "snapshot_count",
+      "field": "triggered_pattern_count",
+      "value": 0
+    },
+    {
+      "citation_id": "cit_04",
+      "ref_type": "snapshot_count",
+      "field": "watch_pattern_count",
+      "value": 5
+    },
+    {
+      "citation_id": "cit_05",
+      "ref_type": "snapshot_count",
+      "field": "awaiting_rubric_count",
+      "value": 4
+    },
+    {
+      "citation_id": "cit_06",
+      "ref_type": "score",
+      "indicator_id": "IND-11",
+      "score_name": "urgency",
+      "value": 25.3
+    },
+    {
+      "citation_id": "cit_07",
+      "ref_type": "score",
+      "indicator_id": "IND-01",
+      "score_name": "severity",
+      "value": 92.2
+    },
+    {
+      "citation_id": "cit_08",
+      "ref_type": "pattern",
+      "pattern_id": "pat_03",
+      "status": "watch"
+    },
+    {
+      "citation_id": "cit_09",
+      "ref_type": "series_value",
+      "indicator_id": "IND-09",
+      "series_id": "bls_unemployment_rate",
+      "field": "current_value",
+      "value": 4.0,
+      "observation_date": "2026-11-01",
+      "source_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/LNS14000000"
+    },
+    {
+      "citation_id": "cit_10",
+      "ref_type": "series_value",
+      "indicator_id": "IND-10",
+      "series_id": "nyfed_delinq_all_90p",
+      "field": "current_value",
+      "value": 3.26,
+      "observation_date": "2026-09-30",
+      "source_url": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q3.xlsx"
+    },
+    {
+      "citation_id": "cit_11",
+      "ref_type": "series_value",
+      "indicator_id": "IND-13",
+      "series_id": "uscourts_business_bankruptcies_12m",
+      "field": "current_value",
+      "value": 27054.0,
+      "observation_date": "2026-09-30",
+      "source_url": "https://www.uscourts.gov/sites/default/files/document/bf_f2_0930.2026.pdf"
+    },
+    {
+      "citation_id": "cit_12",
+      "ref_type": "pattern",
+      "pattern_id": "pat_04",
+      "status": "watch"
+    },
+    {
+      "citation_id": "cit_13",
+      "ref_type": "series_value",
+      "indicator_id": "IND-11",
+      "series_id": "fdic_total_deposits_tril",
+      "field": "current_value",
+      "value": 21.0603,
+      "observation_date": "2026-09-30",
+      "source_url": "https://api.fdic.gov/banks/financials?filters=REPDTE:[20160331 TO 20261231]&fields=REPDTE&agg_by=REPDTE&agg_sum_fields=DEP,ASSET,EQ,DEPUNINS,DEPINS,COREDEP,RBCT1J&agg_limit=100&limit=1"
+    },
+    {
+      "citation_id": "cit_14",
+      "ref_type": "pattern",
+      "pattern_id": "pat_07",
+      "status": "watch"
+    },
+    {
+      "citation_id": "cit_15",
+      "ref_type": "series_value",
+      "indicator_id": "SUP-05",
+      "series_id": "fred_real_gdp_growth",
+      "field": "current_value",
+      "value": 4.3,
+      "observation_date": "2026-07-01",
+      "source_url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=A191RL1Q225SBEA&cosd=2016-01-01"
+    },
+    {
+      "citation_id": "cit_16",
+      "ref_type": "series_value",
+      "indicator_id": "IND-09",
+      "series_id": "bls_unemployment_rate",
+      "field": "current_value",
+      "value": 4.0,
+      "observation_date": "2026-11-01",
+      "source_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/LNS14000000"
+    },
+    {
+      "citation_id": "cit_17",
+      "ref_type": "series_value",
+      "indicator_id": "IND-10",
+      "series_id": "nyfed_delinq_all_90p",
+      "field": "current_value",
+      "value": 3.26,
+      "observation_date": "2026-09-30",
+      "source_url": "https://www.newyorkfed.org/medialibrary/interactives/householdcredit/data/xls/hhd_c_report_2026q3.xlsx"
+    }
+  ],
+  "validation_report": {
+    "passed": true,
+    "checked_numbers_count": 14,
+    "rejected_claims": [],
+    "confidence_caps_applied": 2
+  }
+}
