@@ -83,7 +83,7 @@ class TestScoringSpecV1(unittest.TestCase):
         self.assertEqual(p6["capped_by"], "stale_or_reporting_change")
 
     def test_3_stale_survey_gating_and_urgency_only_overlay(self):
-        """Biennial GSS >400d old is stale, caps pattern at watch_unconfirmed, and overlay only touches Urgency."""
+        """Biennial GSS remains fresh within the 1000-day cadence window and becomes stale beyond it."""
         s_meta = {
             "series_id": "gss_trust_pct",
             "indicator_id": "IND-01",
@@ -101,7 +101,7 @@ class TestScoringSpecV1(unittest.TestCase):
             {"obs_date": "2022-06-01", "value": 26.5, "coverage_pct": None, "source_url": "u", "source_hash": "h2"},
             {"obs_date": "2024-06-01", "value": 24.3, "coverage_pct": None, "source_url": "u", "source_hash": "h3"},
         ]
-        ev = engine.evaluate_series(s_meta, obs, self.cfg, as_of_date=dt.date(2026, 12, 26))
+        ev = engine.evaluate_series(s_meta, obs, self.cfg, as_of_date=dt.date(2027, 10, 1))
         self.assertTrue(ev["is_stale"])
         self.assertEqual(ev["staleness_reason"], "biennial_carry_forward")
 
