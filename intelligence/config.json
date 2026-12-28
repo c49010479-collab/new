@@ -11,12 +11,7 @@
   "analysis": {
     "minimum_baseline_points": 6,
     "minimum_correlation_pairs": 6,
-    "lag_days": [
-      0,
-      30,
-      60,
-      90
-    ]
+    "lag_days": [0, 30, 60, 90]
   },
   "social": {
     "enabled": false,
@@ -24,40 +19,12 @@
     "reason": "No stable authenticated social-data provider is configured. Import only licensed/public data with provenance."
   },
   "indicators": [
-    {
-      "indicator_id": "IND-01",
-      "series_id": "gss_trust_pct",
-      "query": "(\"social trust\" OR \"trust in people\") sourceCountry:US"
-    },
-    {
-      "indicator_id": "IND-02",
-      "series_id": "event_pol_violence_count",
-      "query": "(\"political violence\" OR intimidation OR \"political threat\") sourceCountry:US"
-    },
-    {
-      "indicator_id": "IND-06",
-      "series_id": "gss_conpress_pct",
-      "query": "(\"trust in government\" OR \"confidence in courts\") sourceCountry:US"
-    },
-    {
-      "indicator_id": "IND-09",
-      "series_id": "bls_unrate",
-      "query": "(unemployment OR \"real wages\") sourceCountry:US"
-    },
-    {
-      "indicator_id": "IND-10",
-      "series_id": "nyfed_delinquency_rate",
-      "query": "(\"household debt\" OR delinquency OR \"credit card debt\") sourceCountry:US"
-    },
-    {
-      "indicator_id": "IND-11",
-      "series_id": "fdic_deposits",
-      "query": "(\"bank deposits\" OR bank liquidity OR bank runs) sourceCountry:US"
-    },
-    {
-      "indicator_id": "IND-14",
-      "series_id": "treasury_debt",
-      "query": "(\"US national debt\" OR Treasury borrowing OR \"debt ceiling\") sourceCountry:US"
-    }
+    {"indicator_id": "IND-01", "series_id": "gss_trust_pct", "query": "(\"social trust\" OR \"trust in people\") sourceCountry:US"},
+    {"indicator_id": "IND-02", "series_id": "event_pol_violence_count", "query": "(\"political violence\" OR intimidation OR \"political threat\") sourceCountry:US"},
+    {"indicator_id": "IND-06", "series_id": "pew_trust_govt_pct", "query": "(\"trust in government\" OR \"confidence in courts\") sourceCountry:US"},
+    {"indicator_id": "IND-09", "series_id": "bls_unemployment_rate", "query": "(unemployment OR \"real wages\") sourceCountry:US"},
+    {"indicator_id": "IND-10", "series_id": "nyfed_delinq_all_90p", "query": "(\"household debt\" OR delinquency OR \"credit card debt\") sourceCountry:US"},
+    {"indicator_id": "IND-11", "series_id": "fdic_total_deposits_tril", "query": "(\"bank deposits\" OR bank liquidity OR bank runs) sourceCountry:US"},
+    {"indicator_id": "IND-14", "series_id": "treasury_debt_total_tril", "query": "(\"US national debt\" OR Treasury borrowing OR \"debt ceiling\") sourceCountry:US"}
   ]
 }
