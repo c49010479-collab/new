@@ -53,3 +53,8 @@ Before using these results in forecasting, validate the queries, align release
 dates and reporting periods, assess seasonality and common trends, correct for
 multiple comparisons, and backtest out of sample. Do not promote correlations
 directly into risk-score weights.
+
+
+## Google Trends extension
+
+The optional Google Trends import and analysis path is documented in [google-trends-intelligence.md](google-trends-intelligence.md). It is included in the same versioned evidence artifact and remains excluded from risk scores and forecast inputs.
