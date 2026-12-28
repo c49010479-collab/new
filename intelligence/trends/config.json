@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "provider": "Google Trends CSV export",
+  "geography": "US",
+  "interval": "WEEK",
+  "data_directory": "data/google_trends",
+  "instructions": "Export each topic from Google Trends Explore using United States geography and weekly interval. Save as the configured filename with .csv extension. Do not combine separately normalized UI exports as if their values were directly comparable.",
+  "topics": [
+    {"topic_id":"TR-01","indicator_ids":["IND-01","IND-06"],"query":"trust in government","filename":"trust_in_government"},
+    {"topic_id":"TR-02","indicator_ids":["IND-01"],"query":"social trust","filename":"social_trust"},
+    {"topic_id":"TR-03","indicator_ids":["IND-02"],"query":"political violence","filename":"political_violence"},
+    {"topic_id":"TR-04","indicator_ids":["IND-02"],"query":"civil unrest","filename":"civil_unrest"},
+    {"topic_id":"TR-05","indicator_ids":["IND-06"],"query":"government shutdown","filename":"government_shutdown"},
+    {"topic_id":"TR-06","indicator_ids":["IND-06"],"query":"constitutional crisis","filename":"constitutional_crisis"},
+    {"topic_id":"TR-07","indicator_ids":["IND-09"],"query":"unemployment benefits","filename":"unemployment_benefits"},
+    {"topic_id":"TR-08","indicator_ids":["IND-09"],"query":"mass layoffs","filename":"mass_layoffs"},
+    {"topic_id":"TR-09","indicator_ids":["IND-10"],"query":"credit card debt","filename":"credit_card_debt"},
+    {"topic_id":"TR-10","indicator_ids":["IND-10"],"query":"debt collection","filename":"debt_collection"},
+    {"topic_id":"TR-11","indicator_ids":["IND-11"],"query":"bank run","filename":"bank_run"},
+    {"topic_id":"TR-12","indicator_ids":["IND-11"],"query":"bank failure","filename":"bank_failure"},
+    {"topic_id":"TR-13","indicator_ids":["IND-14"],"query":"US national debt","filename":"us_national_debt"},
+    {"topic_id":"TR-14","indicator_ids":["IND-14"],"query":"debt ceiling","filename":"debt_ceiling"}
+  ]
+}
