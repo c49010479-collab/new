@@ -35,10 +35,15 @@ npm test
 npm run build
 python3 scoring/test_scoring.py
 python3 -m unittest forecaster.test_forecaster
+python3 -m unittest intelligence.test_intelligence -v
 python3 qa/run_qa_checks.py
 ```
 
 GitHub Actions runs the dashboard checks and Python test/QA commands on pull requests and pushes to `main`.
+
+## Optional news intelligence
+
+The supplemental GDELT news-attention analysis is documented in [docs/news-social-intelligence.md](docs/news-social-intelligence.md). Run it independently with `python3 -m intelligence.run`; it writes `data/intelligence_latest.json` and does not modify existing scores or forecasts. Social listening remains disabled until a supported provider and data-provenance contract are configured.
 
 ## Data
 
