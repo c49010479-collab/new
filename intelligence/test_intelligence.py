@@ -9,7 +9,7 @@ class TestAttentionSummary(unittest.TestCase):
     def test_detects_elevated_recent_attention(self):
         points = []
         for day in range(1, 31):
-            points.append({"date": f"2026-01-{day:02d}", "value": 2})
+            points.append({"date": f"2026-01-{day:02d}", "value": 1 + (day % 3)})
         for day in range(1, 29):
             points.append({"date": f"2026-02-{day:02d}", "value": 8})
         result = attention_summary(points, recent_days=28, baseline_days=31, minimum_points=6)
