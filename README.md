@@ -35,10 +35,15 @@ npm test
 npm run build
 python3 scoring/test_scoring.py
 python3 -m unittest forecaster.test_forecaster
+python3 -m unittest intelligence.test_intelligence -v
 python3 qa/run_qa_checks.py
 ```
 
 GitHub Actions runs the dashboard checks and Python test/QA commands on pull requests and pushes to `main`.
+
+## Optional news intelligence
+
+The supplemental GDELT news-attention analysis is documented in [docs/news-social-intelligence.md](docs/news-social-intelligence.md). Run it independently with `python3 -m intelligence.run`; it writes `data/intelligence_latest.json` and does not modify existing scores or forecasts. Social listening remains disabled until a supported provider and data-provenance contract are configured.
 
 ## Data
 
@@ -59,3 +64,7 @@ Selecting an indicator or warning pattern now updates the selected/pressed state
 ### Dashboard accessibility and interaction
 
 The dashboard supports keyboard access to watchlist rows/cards and warning-pattern cards. The mobile inspector opens as a modal dialog, moves focus into the dialog, traps Tab navigation while open, closes with Escape, and restores focus to the selected item. Focus indicators remain visible, and non-essential transitions respect the operating system's reduced-motion preference. The build runs JavaScript syntax checks before validating the generated dashboard data bundle.
+
+## Optional Google Trends intelligence
+
+The supplemental Google Trends overlay uses weekly US CSV exports from Google Trends Explore because the official API remains an alpha with limited access. See [docs/google-trends-intelligence.md](docs/google-trends-intelligence.md) for setup. Place configured exports in `data/google_trends/`, then run `python3 -m intelligence.run`. Missing exports are reported explicitly; no search data is fabricated. The output remains evidence-only and does not alter forecasts or risk scores. Test with `python3 -m unittest intelligence.trends.test_trends -v`.

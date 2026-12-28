@@ -37,5 +37,8 @@ jobs:
       - name: Forecaster tests
         run: python -m unittest forecaster.test_forecaster -v
 
+      - name: Intelligence tests
+        run: python -m unittest intelligence.test_intelligence intelligence.trends.test_trends -v
+
       - name: QA checks
         run: python qa/run_qa_checks.py
