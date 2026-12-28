@@ -1,7 +1,6 @@
 """Unit tests for the supplemental intelligence analysis layer."""
 
 import unittest
-from datetime import date
 
 from intelligence.analysis import attention_summary, lagged_correlations
 
@@ -37,7 +36,7 @@ class TestAttentionSummary(unittest.TestCase):
 class TestLaggedCorrelations(unittest.TestCase):
     def test_correlates_aligned_news_and_indicator_changes(self):
         indicator = [
-            {"date": f"2025-{month:02d}-01", "value": float(month)}
+            {"date": f"2025-{month:02d}-01", "value": float(month * month)}
             for month in range(1, 9)
         ]
         news = [
