@@ -10,12 +10,12 @@ from intelligence.trends.analysis import attention_dynamics
 
 class TestTrendsCsv(unittest.TestCase):
     def test_reads_standard_export_with_metadata_and_bom(self):
-        content = "\ufeffCategory: All categories
+        content = """\ufeffCategory: All categories
 Search term: test
 Week,test
 2025-01-05,12
 2025-01-12,<1
-"
+"""
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "test.csv"
             path.write_text(content, encoding="utf-8")
